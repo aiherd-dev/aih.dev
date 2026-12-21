@@ -522,6 +522,9 @@ async function main() {
     assert.equal(await fallback.locator('.step-controls').count(), 0);
     assert(await fallback.locator('header a[href="' + source + '"]').isVisible());
     assert.equal(await fallback.locator('#powershell code').textContent(), powershell);
+    await fallback.locator('h1').getByRole('link', {name:'over HTTP.', exact:true}).click();
+    await fallback.waitForURL(base + 'faq/#why-http');
+    assert.equal(await fallback.locator('#why-http h2').innerText(), 'Why HTTP?');
     const faqResponse = await fallback.goto(base + 'faq');
     assert.equal(faqResponse.status(), 200);
     assert.equal(await fallback.locator('.faq section:visible').count(), 4);

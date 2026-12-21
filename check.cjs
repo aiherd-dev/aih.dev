@@ -2,6 +2,63 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 
 const base = process.argv[2] || 'http://127.0.0.1:4173/';
+
+async function checkArchitecture(page, widths) {
+  await page.locator('#how a[href="/arch/"]').click();
+  await page.waitForURL(base + 'arch/');
+  await page.evaluate(() => document.fonts.ready);
+  const diagrams = page.locator('.dg svg[role=img]:visible');
+  for (const width of [...widths, 355, 515, 516, 631, 1082, 1083, 1266]) {
+    await page.setViewportSize({width, height:800});
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'arch overflows at ' + width);
+    assert.equal(await diagrams.count(), 4);
+    const issues = await diagrams.evaluateAll(svgs => {
+      const issues = [];
+      for (const svg of svgs) {
+        const bounds = svg.getBoundingClientRect();
+        if (!svg.querySelector('title')?.textContent) issues.push('Missing diagram title');
+        const boxes = [];
+        for (const label of svg.querySelectorAll('text')) {
+          // SVG font-size is in viewBox units. Check the size actually displayed.
+          const px = parseFloat(getComputedStyle(label).fontSize) * label.getScreenCTM().a;
+          if (px < 12) issues.push(label.textContent + ' is only ' + px + 'px');
+          const box = label.getBoundingClientRect();
+          if (box.left < bounds.left || box.right > bounds.right ||
+              box.top < bounds.top || box.bottom > bounds.bottom) issues.push('Clipped ' + label.textContent);
+          if (boxes.some(b => b.left < box.right && b.right > box.left &&
+                              b.top < box.bottom && b.bottom > box.top)) issues.push('Overlap at ' + label.textContent);
+          boxes.push(box);
+        }
+      }
+      return issues;
+    });
+    assert.deepEqual(issues, [], 'Diagram at ' + width + 'px: ' + issues.join(', '));
+  }
+
+  // Exercise the fallback in engines that normally support context-stroke.
+  await page.evaluate(() => {
+    for (const sheet of document.styleSheets) {
+      for (const [index, rule] of [...sheet.cssRules].entries()) {
+        if (rule instanceof CSSSupportsRule && rule.conditionText.includes('context-stroke')) {
+          sheet.deleteRule(index);
+          return;
+        }
+      }
+    }
+  });
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({width, height:800});
+    const tips = await diagrams.locator('[marker-end]').evaluateAll(arrows => arrows.map(arrow => {
+      const id = arrow.getAttribute('marker-end').match(/^url\(#(.+)\)$/)[1];
+      return getComputedStyle(document.getElementById(id).querySelector('.tip')).fill;
+    }));
+    assert.equal(tips.length, 11);
+    assert(tips.every(fill => fill !== 'none' && fill !== 'context-stroke'), 'Missing fallback arrowhead');
+  }
+  await page.locator('#transport a[href="/#relay"]').click();
+  await page.locator('#relay .step:visible').first().waitFor();
+}
+
 async function main() {
   const browser = await chromium.launch({channel: process.env.PLAYWRIGHT_CHANNEL || undefined});
   try {
@@ -344,12 +401,7 @@ async function main() {
     assert(await fallback.locator('header a[href="' + source + '"]').isVisible());
     assert.equal(await fallback.locator('#powershell code').textContent(), powershell);
     await fallback.close();
-    assert.equal((await page.goto(base + 'arch/', {waitUntil:'networkidle'})).status(), 200);
-    assert.equal(await page.locator('.dg svg[role=img] title').count(), 4);
-    for (const width of widths) {
-      await page.setViewportSize({width, height:800});
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'arch overflows at ' + width);
-    }
+    await checkArchitecture(page, widths);
     assert.deepEqual(errors, []);
     console.log('All examples, spacing, copy buttons, keyboard navigation, setup, deep links and ' + widths.length + ' viewport sizes passed.');
   } finally {

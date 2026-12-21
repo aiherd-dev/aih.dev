@@ -135,7 +135,7 @@ ol {list-style:none;padding:0;margin-top:2rem;counter-reset:step;display:grid;ga
 .setup li p {font-size:.95rem}
 .setup .snippet {background:#f3f4f7;border-color:#eceef2}
 h3 {font-size:1.2rem;font-weight:620;letter-spacing:-.02em;line-height:1.35;margin-bottom:.5rem}
-p a {color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+p a,.ledger a {color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .platform {gap:1.4rem;flex-wrap:wrap;margin:0 0 1rem;border-bottom:1px solid var(--line);color:var(--grey)}
 .platform:not(.install-platform) a {font-weight:550;position:relative;padding:0 .12em .55em}
 .platform:not(.install-platform) [aria-selected=true],.platform:not(.install-platform) a:hover {color:var(--blue)}
@@ -161,18 +161,20 @@ footer div {color:var(--muted)}
 .arch-row > div > h2 + p {margin-top:.9rem}
 .arch-row > div + div > h2 {margin-top:0}
 .arch strong {color:var(--ink);font-weight:600}
-.dg {margin:0;border:0;padding:1.1rem;background:var(--panel);border-radius:14px}
-.dg svg {display:block;width:100%;height:auto;stroke:none;fill:none;font-size:14px}
+.dg {margin:0;border:0;padding:1.1rem;background:var(--panel);border-radius:14px;container-type:inline-size}
+.dg svg {display:block;width:100%;height:auto;max-width:580px;margin-inline:auto;stroke:none;fill:none}
+.dg .compact {display:none;max-width:324px}
+.dg .envelope {height:236px}
+.dg .sequence {height:344px}
 .dg text {fill:#e7e9f0;text-anchor:middle;font-family:Geist,Arial,sans-serif}
 .dg .start {text-anchor:start}
-.dg .tag {font:600 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.dg .tag {font:600 13.5px var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .dg .cmd,.dg .kv {font:500 15px var(--mono);fill:#fff}
-.dg .sm {font-size:13.5px}
-.dg .kv {font-size:14px}
+.dg .sm {font-size:14px}
 .dg .k {fill:#c9b6ff}
-.dg .leg {font-size:13.5px;fill:#c9cee0}
-.dg .dim {fill:#8f97ad}
-.dg .n {font:700 12px var(--mono);fill:var(--panel)}
+.dg .leg {font-size:15px;fill:#c9cee0}
+.dg .dim {fill:#adb5ca}
+.dg .n {font:700 14px var(--mono);fill:var(--panel)}
 .dg .halo {paint-order:stroke;stroke:var(--panel);stroke-width:6px}
 .dg .box {fill:#191c24;stroke-width:1.5}
 .dg .inner {fill:#0c0e12}
@@ -182,18 +184,30 @@ footer div {color:var(--muted)}
 .dg .wall {stroke:#f09bd0;stroke-width:3;stroke-dasharray:4 4}
 .dg .lane {stroke:#3a3f4d;stroke-dasharray:3 5}
 .dg .dot {fill:#c9b6ff}
-.dg .lock {stroke:#8ea0ff;stroke-width:1.8;fill:none}
-.dg .tip {fill:context-stroke}
+.dg .lock {stroke:#8ea0ff;stroke-width:1.8;fill:none;transform:translateX(9%)}
+.dg .tip {fill:#e7e9f0}
+@supports (fill:context-stroke) {
+  .dg .tip {fill:context-stroke}
+}
 .dg .host {stroke:#8ea0ff}
 .dg .laptop {stroke:#6fdcb4}
 .dg .relay {stroke:#c9b6ff}
 .dg .web {stroke:#f6c06b}
 .dg .you {stroke:#e7e9f0}
-.dg text.fw {fill:#f09bd0;font-size:10.5px}
+.dg text.fw {fill:#f09bd0}
 .dg text.host,.dg circle.host {fill:#8ea0ff;stroke:none}
 .dg text.laptop,.dg circle.laptop {fill:#6fdcb4;stroke:none}
 .dg text.relay,.dg circle.relay {fill:#c9b6ff;stroke:none}
 .dg text.web {fill:#f6c06b;stroke:none}
+/* A narrow column also occurs just above the two-column layout breakpoint. */
+@container (max-width:440px) {
+  .dg .wide {display:none}
+  .dg .compact {display:block}
+}
+@container (max-width:305px) {
+  .dg .kv,.dg .sequence .dim {font-size:13px}
+  .dg .sequence .halo {font-size:14px}
+}
 .dg-legend {list-style:none;padding:0;margin:.9rem .4rem .2rem;counter-reset:dg;display:grid;gap:.45rem}
 .dg-legend li {counter-increment:dg;display:flex;gap:.6rem;align-items:baseline;color:#c9cee0;font-size:.92rem;line-height:1.4}
 .dg-legend li:before {content:counter(dg);flex:none;display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;font:700 .75rem var(--mono);color:var(--panel);background:#8ea0ff}
@@ -227,12 +241,6 @@ footer div {color:var(--muted)}
   .top nav :is([href="#how"],[href="/arch/"]) {display:none}
   .arch-intro {padding-top:3rem}
   .dg {padding:.6rem}
-  .dg svg {font-size:16px}
-  .dg .leg {font-size:16.5px}
-  .dg .tag {font-size:13px}
-  .dg .cmd {font-size:17px}
-  .dg .sm {font-size:15px}
-  .dg .kv {font-size:16px}
   .brand {font-size:1.15rem}
   .brand img {width:28px;height:28px}
   .tabs {grid-template-columns:repeat(2,minmax(0,1fr))}

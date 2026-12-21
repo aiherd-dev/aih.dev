@@ -344,6 +344,12 @@ async function main() {
     assert(await fallback.locator('header a[href="' + source + '"]').isVisible());
     assert.equal(await fallback.locator('#powershell code').textContent(), powershell);
     await fallback.close();
+    assert.equal((await page.goto(base + 'arch/', {waitUntil:'networkidle'})).status(), 200);
+    assert.equal(await page.locator('.dg svg[role=img] title').count(), 4);
+    for (const width of widths) {
+      await page.setViewportSize({width, height:800});
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'arch overflows at ' + width);
+    }
     assert.deepEqual(errors, []);
     console.log('All examples, spacing, copy buttons, keyboard navigation, setup, deep links and ' + widths.length + ' viewport sizes passed.');
   } finally {

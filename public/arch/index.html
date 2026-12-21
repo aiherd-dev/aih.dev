@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How aih works — aih.dev</title>
+  <meta name="description" content="How aih reaches a machine with no public address: an outbound tunnel, a relay that cannot read your traffic, per-device keys, and links that work in a plain browser.">
+  <link rel="canonical" href="https://aih.dev/arch/">
+  <link rel="icon" href="/icon.png" type="image/png">
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap top">
+    <a href="/" class="brand" aria-label="aih.dev home"><img src="/icon.png" width="33" height="33" alt="">aih.dev</a>
+    <nav aria-label="Main">
+      <a href="/#examples">Use cases</a>
+      <a href="/arch/" aria-current="page">How it works</a>
+      <a class="github" href="https://github.com/aiherd-dev/aih" aria-label="Source on GitHub (MIT)" title="View source on GitHub"><img src="/github.svg" width="24" height="24" alt=""></a>
+      <a href="/#setup" class="button">Get started</a>
+    </nav>
+  </header>
+  <main id="main" class="arch">
+    <section class="wrap arch-intro">
+      <h1>How <span>aih</span> works.</h1>
+      <p>aih lets you reach a machine that has no public address. That machine might be a workstation behind a home router, a laptop on hotel Wi-Fi, or a container with no open ports. There are three pieces. The one in the middle carries your traffic but can't read it.</p>
+    </section>
+
+    <section class="wrap arch-row" id="pieces">
+      <div>
+        <h2>Three pieces</h2>
+        <p>The <strong>host</strong> is the machine you want to reach. It runs <code>aih serve</code>. The <strong>client</strong> is whatever reaches it: the <code>aih</code> CLI on your laptop, the AIHerd app, or a web page. The <strong>relay</strong>, <code>aih-relay</code>, is a public HTTPS server that both of them can reach.</p>
+        <p>To be reached through the relay, the host doesn't accept any incoming connection. It connects out to the relay, the way a browser opens a website, and keeps that connection open. When a client sends a request, the relay passes it down the connection the host already opened. The host needs outbound HTTPS, but no forwarded ports, firewall rules or public IP.</p>
+      </div>
+      <figure class="dg">
+        <svg viewBox="0 0 480 160" role="img" aria-labelledby="d1t">
+          <title id="d1t">The host connects out to the relay through its firewall. The laptop sends requests to the relay, which passes them down the host's open connection.</title>
+          <defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="tip"/></marker></defs>
+          <rect class="box laptop" x="8" y="46" width="124" height="76" rx="10"/>
+          <text class="tag laptop" x="70" y="75">laptop</text>
+          <text class="cmd" x="70" y="102">aih ssh</text>
+          <rect class="box relay" x="178" y="46" width="124" height="76" rx="10"/>
+          <text class="tag relay" x="240" y="75">relay</text>
+          <text class="cmd" x="240" y="102">aih-relay</text>
+          <rect class="box host" x="348" y="46" width="124" height="76" rx="10"/>
+          <text class="tag host" x="410" y="75">host</text>
+          <text class="cmd" x="410" y="102">aih serve</text>
+          <path class="wall" d="M334 40v100"/>
+          <text class="tag fw" x="334" y="156">firewall</text>
+          <path class="ln host" d="M344 66h-38" marker-end="url(#a1)"/>
+          <path class="ln laptop" d="M136 84h38" marker-end="url(#a1)"/>
+          <path class="ln relay" d="M306 104h38" marker-end="url(#a1)"/>
+          <circle class="num host" cx="320" cy="26" r="11"/><text class="n" x="320" y="31">1</text>
+          <circle class="num laptop" cx="155" cy="26" r="11"/><text class="n" x="155" y="31">2</text>
+          <circle class="num relay" cx="290" cy="140" r="11"/><text class="n" x="290" y="145">3</text>
+        </svg>
+        <ol class="dg-legend">
+          <li class="host">The host connects out through its firewall and stays connected.</li>
+          <li class="laptop">The laptop sends a sealed request to the relay.</li>
+          <li class="relay">The relay passes it down the host's open connection.</li>
+        </ol>
+      </figure>
+    </section>
+
+    <section class="wrap arch-row" id="sealed">
+      <div>
+        <h2>Sealed requests</h2>
+        <p>Every request is sealed with Oblivious HTTP (OHTTP) using a key that only your device and the host share. The relay sees an envelope. It can read the routing id the envelope is addressed to, where it came from, how big it is and when it was sent. It can't read what's inside, and responses come back sealed the same way.</p>
+        <p>The host only acts on a request that decrypts with a key it issued, passes a replay check and is allowed for that key. A request that fails is rejected before it reaches anything else on the host. The relay holds a credential for the host's connection, but that credential can't authorize any request. Your passwords and cookies cross the relay only inside the sealed envelope.</p>
+      </div>
+      <figure class="dg">
+        <svg viewBox="0 0 480 236" role="img" aria-labelledby="d2t">
+          <title id="d2t">An envelope. On the outside the relay can read the routing id, the sender's address, the size and the time. Inside, sealed so only the host can open it, are the method, path, headers, cookies and body.</title>
+          <rect class="box relay" x="8" y="8" width="464" height="220" rx="12"/>
+          <text class="tag relay start" x="28" y="36">outside · the relay can read</text>
+          <text class="kv start" x="28" y="64"><tspan class="k">to</tspan>   id 7f3a…c2e1</text>
+          <text class="kv start" x="28" y="88"><tspan class="k">from</tspan> 203.0.113.7</text>
+          <text class="kv start" x="290" y="64"><tspan class="k">size</tspan> 2.1 KB</text>
+          <text class="kv start" x="290" y="88"><tspan class="k">at</tspan>   14:02:11</text>
+          <rect class="box host inner" x="24" y="106" width="432" height="106" rx="9"/>
+          <path class="lock" d="M44 130h14v11h-14zM47 130v-4a4 4 0 0 1 8 0v4"/>
+          <text class="tag host start" x="68" y="140">inside · only the host can open</text>
+          <text class="kv start" x="44" y="170">GET /files/report.md</text>
+          <text class="kv dim start" x="44" y="196">headers · cookies · body</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="wrap arch-row" id="pairing">
+      <div>
+        <h2>Pairing a device</h2>
+        <p>A device gets its key by pairing once. <code>aih join</code> on the host prints a pairing link that expires within minutes. You copy it to your laptop yourself, outside the relay. <code>aih conn add</code> uses the link to create the laptop's own key and send a sealed pairing request. The laptop then shows a short code. Check that it's your laptop's code before you type it into the waiting host terminal.</p>
+        <p>Approving activates the laptop's key and uses up the pairing link. Each device has its own key, so you can revoke one device without pairing the others again. Anyone who copies a device's key can act as that device, so keep keys as private as SSH keys.</p>
+      </div>
+      <figure class="dg">
+        <svg viewBox="0 0 480 300" role="img" aria-labelledby="d3t">
+          <title id="d3t">Pairing in four steps. One: you copy the pairing link from the host to the laptop. Two: the laptop sends a sealed pairing request through the relay. Three: you type the laptop's code on the host. Four: the host's approval goes back through the relay and the laptop's key becomes active.</title>
+          <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="tip"/></marker></defs>
+          <rect class="box laptop" x="22" y="8" width="116" height="34" rx="8"/><text class="tag laptop" x="80" y="30">laptop</text>
+          <rect class="box relay" x="182" y="8" width="116" height="34" rx="8"/><text class="tag relay" x="240" y="30">relay</text>
+          <rect class="box host" x="342" y="8" width="116" height="34" rx="8"/><text class="tag host" x="400" y="30">host</text>
+          <path class="lane" d="M80 42v228M240 42v228M400 42v228"/>
+          <text class="leg halo" x="240" y="78">1 · you copy the link</text>
+          <path class="ln you dash" d="M398 92H84" marker-end="url(#a3)"/>
+          <text class="leg halo" x="240" y="132">2 · sealed pairing request</text>
+          <path class="ln laptop" d="M82 146h314" marker-end="url(#a3)"/>
+          <circle class="dot" cx="240" cy="146" r="5"/>
+          <text class="leg halo" x="240" y="186">3 · you type the code</text>
+          <path class="ln you dash" d="M82 200h314" marker-end="url(#a3)"/>
+          <text class="leg halo" x="240" y="240">4 · approved: key active</text>
+          <path class="ln host" d="M398 254H84" marker-end="url(#a3)"/>
+          <circle class="dot" cx="240" cy="254" r="5"/>
+          <text class="leg dim" x="240" y="292">dashed: by hand · dot: via relay</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="wrap arch-row" id="links">
+      <div>
+        <h2>Links that open in a browser</h2>
+        <p><code>aih share</code> and <code>aih expose create</code> print a link that someone without aih can open. A shared file or folder is read-only. An exposed app accepts every request, including writes. The page code comes from a static site, <code>share.aiherd.dev</code> or <code>web.aiherd.dev/expose/</code>, and never from the relay, so the relay can't change the code that handles the key. You do trust that static site to serve honest code.</p>
+        <p>The key is in the part of the link after <code>#</code>. Browsers leave that part out of the requests they make, so neither the static site nor the relay receives it. The page seals each request with the same Rust encryption code as the CLI, compiled to WebAssembly. An exposed app runs in a separate, single-use origin that the viewer's key never enters. Its scripts can still act on the app as you, so only open apps you trust. Treat a link like a password. It works until it expires, you revoke it, or the host goes offline or restarts.</p>
+      </div>
+      <figure class="dg">
+        <svg viewBox="0 0 480 290" role="img" aria-labelledby="d4t">
+          <title id="d4t">The recipient's browser loads page code from share.aiherd.dev or web.aiherd.dev. The key stays in the link's fragment inside the browser. A WebAssembly client in the page exchanges sealed requests and responses with the host through the relay.</title>
+          <defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="tip"/></marker></defs>
+          <rect class="box web" x="8" y="8" width="206" height="72" rx="10"/>
+          <text class="tag web" x="111" y="29">static site</text>
+          <text class="cmd sm" x="111" y="50">share.aiherd.dev</text>
+          <text class="cmd sm" x="111" y="70">web.aiherd.dev</text>
+          <path class="ln web" d="M111 82v28" marker-end="url(#a4)"/>
+          <text class="leg start" x="122" y="101">page code, no key</text>
+          <rect class="box laptop" x="8" y="114" width="206" height="168" rx="10"/>
+          <text class="tag laptop" x="111" y="138">recipient's browser</text>
+          <rect class="chip" x="22" y="152" width="178" height="52" rx="7"/>
+          <text class="cmd sm" x="111" y="174">…/#key-stays-here</text>
+          <text class="leg dim" x="111" y="194">not sent to servers</text>
+          <rect class="chip" x="22" y="214" width="178" height="52" rx="7"/>
+          <text class="cmd sm" x="111" y="236">WASM client</text>
+          <text class="leg dim" x="111" y="256">seals each request</text>
+          <rect class="box relay" x="256" y="206" width="94" height="60" rx="10"/>
+          <text class="tag relay" x="303" y="231">relay</text>
+          <text class="cmd sm" x="303" y="252">aih-relay</text>
+          <rect class="box host" x="378" y="206" width="94" height="60" rx="10"/>
+          <text class="tag host" x="425" y="231">host</text>
+          <text class="cmd sm" x="425" y="252">aih serve</text>
+          <path class="ln laptop" d="M208 236h44" marker-start="url(#a4)" marker-end="url(#a4)"/>
+          <path class="ln relay" d="M354 236h20" marker-start="url(#a4)" marker-end="url(#a4)"/>
+          <text class="leg" x="364" y="190">sealed both ways</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="wrap arch-row" id="transport">
+      <div>
+        <h2>Getting through the network</h2>
+        <p>The host's first connection to the relay is a WebSocket over HTTPS on port 443, which most networks allow. If the relay offers QUIC, the host tries it on later connections. QUIC carries each request separately, so a lost packet delays one request instead of all of them. If a QUIC attempt fails, the host uses the WebSocket and stops trying QUIC on that network for a day. You don't need to configure any of this.</p>
+        <p>The relay routes by an id derived from a key, not by name or IP address. The host publishes a small record signed with that key. It contains the key that clients seal requests to, and clients check the signature first. A relay can return an outdated record, but it can't forge one.</p>
+      </div>
+      <div>
+        <h2>What the relay can and can't do</h2>
+        <h3 class="ledger-h">The relay can</h3>
+        <ul class="ledger yes">
+          <li>See and log routing ids, IP addresses, message sizes and timing. The public relay keeps them for 90 days.</li>
+          <li>See which signed-in account owns each host's connection.</li>
+          <li>Refuse to carry traffic. Every relay has that power.</li>
+        </ul>
+        <h3 class="ledger-h">The relay can't</h3>
+        <ul class="ledger no">
+          <li>Read sealed requests and responses, such as files, commands or keystrokes.</li>
+          <li>Pose as your device or as the host without that side's key.</li>
+          <li>Change the page code that handles a link's key.</li>
+        </ul>
+        <p>If you'd rather not depend on the public relay, <a href="/#relay">run your own</a> and use <code>--swarm</code> to pair and connect through it. Exposed apps don't support custom relays yet.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="/" aria-label="aih.dev home"><img src="/icon.png" width="27" height="27" alt="">aih.dev</a>
+    <div><a href="/arch/" aria-current="page">Architecture</a><a href="https://github.com/aiherd-dev/homebrew-aiherd/releases/latest">Downloads</a><a href="https://github.com/aiherd-dev/aih">GitHub</a><a href="https://aiherd.dev/">AIHerd</a></div>
+  </footer>
+</body>
+</html>

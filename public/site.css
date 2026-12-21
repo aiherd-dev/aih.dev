@@ -154,13 +154,65 @@ footer {padding:1.6rem 0 2.6rem;border-top:1px solid var(--line)}
 footer .brand {font-size:1.05rem}
 footer div {color:var(--muted)}
 
+.arch-intro {padding:4.5rem 0 2.5rem}
+.arch-intro p {font-size:1.15rem;line-height:1.55;max-width:40em;margin-top:1.1rem;text-wrap:pretty}
+.arch-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2rem 3.5rem;align-items:start;padding-block:3rem;border-top:1px solid var(--line)}
+.arch-row h2 {font-size:1.6rem;letter-spacing:-.03em}
+.arch-row > div > h2 + p {margin-top:.9rem}
+.arch-row > div + div > h2 {margin-top:0}
+.arch strong {color:var(--ink);font-weight:600}
+.dg {margin:0;border:0;padding:1.1rem;background:var(--panel);border-radius:14px}
+.dg svg {display:block;width:100%;height:auto;stroke:none;fill:none;font-size:14px}
+.dg text {fill:#e7e9f0;text-anchor:middle;font-family:Geist,Arial,sans-serif}
+.dg .start {text-anchor:start}
+.dg .tag {font:600 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.dg .cmd,.dg .kv {font:500 15px var(--mono);fill:#fff}
+.dg .sm {font-size:13.5px}
+.dg .kv {font-size:14px}
+.dg .k {fill:#c9b6ff}
+.dg .leg {font-size:13.5px;fill:#c9cee0}
+.dg .dim {fill:#8f97ad}
+.dg .n {font:700 12px var(--mono);fill:var(--panel)}
+.dg .halo {paint-order:stroke;stroke:var(--panel);stroke-width:6px}
+.dg .box {fill:#191c24;stroke-width:1.5}
+.dg .inner {fill:#0c0e12}
+.dg .chip {fill:#0c0e12;stroke:#3a3f4d}
+.dg .ln {stroke-width:2.2;fill:none}
+.dg .dash {stroke-dasharray:6 5}
+.dg .wall {stroke:#f09bd0;stroke-width:3;stroke-dasharray:4 4}
+.dg .lane {stroke:#3a3f4d;stroke-dasharray:3 5}
+.dg .dot {fill:#c9b6ff}
+.dg .lock {stroke:#8ea0ff;stroke-width:1.8;fill:none}
+.dg .tip {fill:context-stroke}
+.dg .host {stroke:#8ea0ff}
+.dg .laptop {stroke:#6fdcb4}
+.dg .relay {stroke:#c9b6ff}
+.dg .web {stroke:#f6c06b}
+.dg .you {stroke:#e7e9f0}
+.dg text.fw {fill:#f09bd0;font-size:10.5px}
+.dg text.host,.dg circle.host {fill:#8ea0ff;stroke:none}
+.dg text.laptop,.dg circle.laptop {fill:#6fdcb4;stroke:none}
+.dg text.relay,.dg circle.relay {fill:#c9b6ff;stroke:none}
+.dg text.web {fill:#f6c06b;stroke:none}
+.dg-legend {list-style:none;padding:0;margin:.9rem .4rem .2rem;counter-reset:dg;display:grid;gap:.45rem}
+.dg-legend li {counter-increment:dg;display:flex;gap:.6rem;align-items:baseline;color:#c9cee0;font-size:.92rem;line-height:1.4}
+.dg-legend li:before {content:counter(dg);flex:none;display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;font:700 .75rem var(--mono);color:var(--panel);background:#8ea0ff}
+.dg-legend .laptop:before {background:#6fdcb4}
+.dg-legend .relay:before {background:#c9b6ff}
+.ledger-h {font:600 .8rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:1.3rem 0 .5rem}
+.ledger {list-style:none;padding:0;margin:0;display:grid;gap:.45rem}
+.ledger li {position:relative;padding-left:1.4rem;color:var(--grey);line-height:1.5}
+.ledger li:before {content:"";position:absolute;left:.2rem;top:.55em;width:.5rem;height:.5rem;border-radius:50%;background:#9a6a00}
+.ledger.no li:before {background:#168255}
+.ledger + p {margin-top:1.1rem}
+
 @media(min-width:901px) and (max-height:600px) {
   .tabs a {grid-template-columns:auto 1fr auto;padding-block:.4rem}
   .tabs svg {grid-row:auto}
 }
 @media(max-width:900px) {
   .top nav {gap:1.1rem}
-  .hero,.explainer {grid-template-columns:minmax(0,1fr);gap:1.6rem}
+  .hero,.explainer,.arch-row {grid-template-columns:minmax(0,1fr);gap:1.6rem}
   .hero {padding-top:3rem}
   .examples {grid-template-columns:minmax(0,1fr);gap:1rem}
   .tabs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}
@@ -172,7 +224,15 @@ footer div {color:var(--muted)}
 }
 @media(max-width:600px) {
   .top nav {font-size:.88rem}
-  .top nav [href="#how"] {display:none}
+  .top nav :is([href="#how"],[href="/arch/"]) {display:none}
+  .arch-intro {padding-top:3rem}
+  .dg {padding:.6rem}
+  .dg svg {font-size:16px}
+  .dg .leg {font-size:16.5px}
+  .dg .tag {font-size:13px}
+  .dg .cmd {font-size:17px}
+  .dg .sm {font-size:15px}
+  .dg .kv {font-size:16px}
   .brand {font-size:1.15rem}
   .brand img {width:28px;height:28px}
   .tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -190,10 +250,11 @@ footer div {color:var(--muted)}
   .lead code {font-size:clamp(.8rem,3.3vw,.95rem)}
   .snippet {padding:.55rem .35rem .55rem .75rem}
   .setup li {padding:1.1rem}
-  footer div {font-size:.88rem;gap:1.1rem}
+  footer {flex-wrap:wrap;gap:1rem}
+  footer div {font-size:.88rem;gap:1.1rem;flex-wrap:wrap}
 }
 @media(max-width:429px) {
-  .top nav [href="#examples"] {display:none}
+  .top nav :is([href="#examples"],[href="/#examples"]) {display:none}
 }
 @media(max-width:379px) {
   .tabs a {padding-inline:.35rem;gap:.3rem}

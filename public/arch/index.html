@@ -213,9 +213,7 @@
     <section class="wrap arch-row" id="transport">
       <div>
         <h2>Getting through the network</h2>
-        <p>The host first opens a secure WebSocket to the public relay on port 443. If the relay offers QUIC, the host tries it on later connections. QUIC uses a separate stream for each request, so other streams can keep moving when a packet is lost.</p>
-        <p>If a QUIC connection attempt fails and the WebSocket succeeds, the host waits 24 hours before trying QUIC again for that relay. Restarting the host process resets the timer. Tailscale relay profiles use WebSockets throughout.</p>
-        <p>The relay routes requests by an ID derived from a signing key. The host publishes a signed record containing its public encryption key. Clients verify the signature before using the key. A relay can return an outdated record, but it can't forge one.</p>
+        <p><code>aih</code> uses QUIC opportunistically for HTTP/3 requests to the relay and for the host's tunnel. If the network blocks UDP, both connections can use TCP port 443.</p>
       </div>
       <div>
         <h2>What the relay can and can't do</h2>

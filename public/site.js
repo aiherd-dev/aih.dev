@@ -160,6 +160,48 @@ function walkthrough(article) {
   article.querySelector("h2").after(controls);
 }
 document.querySelectorAll(".walkthrough").forEach(walkthrough);
+// Only public relay coordinates belong here. Build commands locally and keep
+// example values out of the clipboard, even when editing a previously valid URL.
+function relayCommands() {
+  const builder = document.getElementById("relay-builder");
+  const address = document.getElementById("relay-address");
+  const hash = document.getElementById("relay-hash");
+  const short = document.getElementById("relay-short");
+  const feedback = document.getElementById("relay-feedback");
+  const serve = document.getElementById("relay-serve");
+  const join = document.getElementById("relay-join");
+  function update() {
+    const input = address.value.trim().toLowerCase();
+    const match = /^https:\/\/((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){2,}ts\.net)(?::([1-9][0-9]{0,4}))?(?:\/v1\/swarm\/([0-9a-f]{64})|\/?)$/.exec(input);
+    const validAddress = match && match[1].length <= 253 && (!match[2] || Number(match[2]) <= 65535);
+    const embedded = match?.[3];
+    hash.parentElement.hidden = Boolean(embedded);
+    const digest = embedded || hash.value.trim().toLowerCase();
+    const validHash = /^[0-9a-f]{64}$/.test(digest);
+    const ready = validAddress && validHash;
+    let message = "Enter both public values to enable copying. They stay in this tab. Never paste a pairing link here.";
+    if (input && !validAddress) message = "Use the HTTPS address of your .ts.net relay or its full /v1/swarm/ URL.";
+    else if (digest && !validHash) message = "Use the full 64 hexadecimal digits from the installer.";
+    else if (ready) message = "Copy the command below. Both public values stay in this tab.";
+    feedback.textContent = message;
+
+    const origin = ready ? "https://" + match[1] + (match[2] ? ":" + match[2] : "") : "https://relay.example.ts.net";
+    const pin = ready ? digest : "92b8…e314";
+    const selection = short.checked
+      ? " --swarm " + origin + "/v1/swarm/" + pin
+      : " --swarm 'magnet:?xt=urn:aih:swarm:" + pin + "&x.aih.bootstrap=" + origin + "'";
+    serve.querySelector(".swarm").textContent = selection;
+    join.querySelector(".swarm").textContent = short.checked ? "" : selection;
+    serve.querySelector(".copy").hidden = !ready;
+    join.querySelector(".copy").hidden = !ready && !short.checked;
+    copyLabels.forEach(refresh => refresh());
+  }
+  builder.addEventListener("input", update);
+  update();
+  builder.hidden = false;
+}
+relayCommands();
+
 
 // The quick install sets both ends. Setup also supports a mixed pair of machines.
 tabs(document.querySelector(".tabs"), true);

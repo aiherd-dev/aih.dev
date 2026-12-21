@@ -125,14 +125,46 @@ async function main() {
     await checkCopy(page.locator('#expose button').last(), "aih expose connect (Read-Host 'Private link')");
     await page.locator('#docker-tab').click();
     await checkCopy(page.locator('#docker .step:visible .copy'), 'aih invite' + pipe + ' --name devbox');
-    const setupExample = ' --swarm https://relay.example.ts.net/v1/swarm/92b8…e314';
-    assert.equal(await page.locator('#relay .windows-host').evaluate(el => el.hidden), false);
-    assert.equal(await page.locator('#relay .unix-host').evaluate(el => el.hidden), true);
-    const windowsRelay = await page.locator('#relay .local').allTextContents();
-    assert.equal(await page.locator('#relay .step').nth(1).locator('.output').first().textContent(), 'aih serve' + pipe + setupExample);
-    assert.equal(windowsRelay[1], 'aih join' + pipe);
-    assert.equal(windowsRelay[2], winPair);
-    assert.equal(windowsRelay[3], 'aih ssh studio');
+    const origin = 'https://node.tail1234.ts.net:8443';
+    const hash = 'a1b2c3d4'.repeat(8);
+    const setupURL = origin + '/v1/swarm/' + hash;
+    const swarmArg = " --swarm 'magnet:?xt=urn:aih:swarm:" + hash + "&x.aih.bootstrap=" + origin + "'";
+    const relayStep = page.locator('#relay .step:visible');
+    const relayNext = page.locator('#relay .step-next');
+    const relayBack = page.locator('#relay .step-back');
+    const address = page.locator('#relay-address');
+    const digest = page.locator('#relay-hash');
+    const short = page.locator('#relay-short');
+    await page.locator('#relay-tab').click();
+    await relayNext.click();
+    assert(await page.locator('#relay .windows-host').isVisible());
+    assert(await page.locator('#relay .unix-host').isHidden());
+    await address.fill(setupURL);
+    assert(await digest.isHidden());
+    await checkCopy(relayStep.locator('.copy'), 'aih serve' + pipe + swarmArg);
+    await short.check();
+    await checkCopy(relayStep.locator('.copy'), 'aih serve' + pipe + ' --swarm ' + setupURL);
+    await relayNext.click();
+    await checkCopy(relayStep.locator('.copy'), 'aih join' + pipe);
+    await relayNext.click();
+    await checkCopy(relayStep.locator('.copy'), winPair);
+    await relayBack.click();
+    await relayBack.click();
+    await short.uncheck();
+    await address.fill('');
+    assert(await digest.isVisible());
+    await digest.fill(hash);
+    for (const invalid of ["https://x.tail.ts.net' && echo injected", origin + '/?s=secret', 'aih+relay://node.tail.ts.net?s=secret', 'https://node.tail.ts.net:65536', 'https://user@node.tail.ts.net']) {
+      await address.fill(invalid);
+      assert(await relayStep.locator('.copy').isHidden());
+      assert(!(await page.locator('#relay-serve').textContent()).includes(invalid));
+    }
+    await address.fill(origin);
+    await digest.fill(hash.slice(1));
+    assert(await relayStep.locator('.copy').isHidden());
+    await digest.fill('');
+    await address.fill('');
+    await relayBack.click();
     for (const width of [1440, 960, 901, 720, 430, 390, 320]) {
       await page.setViewportSize({width, height:820});
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Windows overflows at ' + width);
@@ -199,13 +231,11 @@ async function main() {
     assert.equal(await page.locator('footer a:text("GitHub")').getAttribute('href'), source);
     const relayCommands = [
       'curl -fsSLo install-relay.sh https://aiherd.dev/install-relay.sh &&\nbash install-relay.sh',
-      null, // An abbreviated installer example must never have a copy button.
-      'aih join',
+      'aih serve' + swarmArg,
+      'aih join' + swarmArg,
       'aih conn add - --name studio',
       'aih ssh studio'
     ];
-    const relayStep = page.locator('#relay .step:visible');
-    const relayNext = page.locator('#relay .step-next');
     for (const width of [1280, 390, 320]) {
       await page.setViewportSize({width, height:width === 320 ? 568 : 820});
       await page.locator('#relay-tab').click();
@@ -217,13 +247,18 @@ async function main() {
         assert.equal(await relayNext.innerText(), i === 4 ? 'Replay' : 'Next');
         assert.equal(new URL(page.url()).hash, '#relay');
         assert(await relayStep.evaluate(el => el.scrollWidth <= el.clientWidth && [...el.querySelectorAll('pre')].every(pre => pre.scrollWidth <= el.clientWidth)));
-        assert.equal(await relayStep.locator('.copy').count(), command ? 1 : 0);
-        if (command) await checkCopy(relayStep.locator('.copy'), command);
         if (i === 0) {
-          assert.equal(await relayStep.locator('mark').textContent(), 'aih serve' + setupExample);
+          assert.deepEqual(await relayStep.locator('mark').allTextContents(), ['https://relay.example.ts.net', '92b8…e314']);
           assert.match(await relayStep.innerText(), /Keep relay\.key on the relay/);
         }
-        if (i === 1) assert.equal(await relayStep.locator('.output').first().textContent(), 'aih serve' + setupExample);
+        if (i === 1) {
+          await digest.fill('');
+          assert(await relayStep.locator('.copy').isHidden());
+          await address.fill(origin + '/');
+          await digest.fill(hash.toUpperCase());
+          assert(await relayStep.evaluate(el => el.scrollWidth <= el.clientWidth));
+        }
+        await checkCopy(relayStep.locator('.copy'), command);
         if (i === 2) {
           link = await relayStep.locator('mark').innerText();
           assert.equal(link, 'aih+relay://relay.example.ts.net?s=…&g=…');

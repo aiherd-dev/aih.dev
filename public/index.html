@@ -204,45 +204,55 @@ root@a1b2c3d4e5f6:/# </span><span class="cursor"></span></pre>
         </div>
         <section class="step">
           <h3>Start aih-relay on Linux</h3>
-          <p>Use an x86-64 or ARM64 Linux machine on the same Tailscale network as your host and laptop. Enable MagicDNS and HTTPS certificates. Run the <a href="https://aiherd.dev/install-relay.sh">installer</a> as a regular user with systemd, Bash, curl and Python 3.</p>
+          <p>The host and laptop fetch the relay profile themselves. You don’t need to copy any files.</p>
+          <p>Put all three machines on the same Tailscale network with MagicDNS and HTTPS certificates enabled. On x86-64 or ARM64 Linux with systemd, Bash, curl and Python 3, run the <a href="https://aiherd.dev/install-relay.sh">installer</a> as a regular user.</p>
           <figure>
             <figcaption><svg aria-hidden="true"><use href="#network"/></svg>Relay · Linux</figcaption>
             <pre><span class="local">curl -fsSLo install-relay.sh https://aiherd.dev/install-relay.sh &amp;&amp;
 bash install-relay.sh</span>
-<span class="output">Relay: https://relay.example.ts.net
-Service: systemctl --user status aih-relay.service
-Check that aih serve --help lists /v1/swarm/ on the host.
-Run this command on the host.
-  <mark>aih serve --swarm https://relay.example.ts.net/v1/swarm/92b8…e314</mark>
-After it connects, run aih join in another host terminal. Keep the pairing link private.</span></pre>
+<span class="output">Relay: <mark>https://relay.example.ts.net</mark>
+Public profile: …/genesis.json
+Genesis SHA-256: <mark>92b8…e314</mark>
+Service: systemctl --user status aih-relay.service</span></pre>
           </figure>
-          <p class="hint">Copy the highlighted command from your installer over a trusted channel. The example shortens the hash. Keep <code>relay.key</code> on the relay. See the <a href="https://aiherd.dev/private-relay/">relay guide</a> for permissions, service startup and the file-based setup for older CLIs.</p>
+          <p class="hint">Send the relay address and full 64-digit hash to the host over a trusted channel. If the installer prints an <code>aih serve --swarm</code> command, send its full URL. Keep <code>relay.key</code> on the relay.</p>
         </section>
         <section class="step">
           <h3>Start the host on your relay</h3>
-          <p>On the computer you want to SSH into, paste the full command from the installer. <span class="unix-host">Make sure no other gateway owns the default socket. </span> <span class="windows-host" hidden>Add the <code>--socket</code> option shown below to use a separate Windows pipe. </span>Wait for the gateway to connect and leave this terminal open.</p>
+          <p>Enter the installer’s two public values or its full setup URL. Run the command below on the computer you want to SSH into. <span class="unix-host">If a gateway already uses the default socket, choose a separate <code>--socket</code> path for both host commands.</span><span class="windows-host" hidden>Use the separate Windows pipe shown below.</span></p>
+          <div id="relay-builder" hidden>
+            <label>Relay address or setup URL
+              <input id="relay-address" type="url" placeholder="https://relay.example.ts.net" autocomplete="off" autocapitalize="none" spellcheck="false">
+            </label>
+            <label>Genesis SHA-256
+              <input id="relay-hash" placeholder="64 hexadecimal digits" autocomplete="off" autocapitalize="none" spellcheck="false">
+            </label>
+            <label><input type="checkbox" id="relay-short"> Use the shorter command only if <code>aih serve --help</code> lists <code>/v1/swarm/</code></label>
+            <span id="relay-feedback" aria-live="polite"></span>
+          </div>
+          <noscript><p>Replace the example address and abbreviated hash in both host commands with your own values. Keep the single quotes.</p></noscript>
           <figure>
             <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Host · Terminal 1</figcaption>
-            <pre><span class="output"><b>aih serve</b><span class="host-pipe"></span> --swarm https://relay.example.ts.net/v1/swarm/92b8…e314</span>
+            <pre><span class="local" id="relay-serve"><b>aih serve</b><span class="host-pipe"></span><span class="swarm"> --swarm 'magnet:?xt=urn:aih:swarm:92b8…e314&amp;x.aih.bootstrap=https://relay.example.ts.net'</span></span>
 <span class="output">proxy:  aih+relay://relay.example.ts.net?s=…&amp;g=…</span></pre>
           </figure>
-          <p class="hint">The host downloads the public profile and checks its hash against the URL. Use the same command after a restart. Your tailnet controls relay access, so you can skip <code>aih login</code>.</p>
+          <p class="hint">The host fetches the profile and checks its hash. Leave this terminal open and wait for the relay to connect. Use the same command after a restart. Your tailnet controls access, so you can skip <code>aih login</code>.</p>
         </section>
         <section class="step">
           <h3>Get a private pairing link</h3>
-          <p>Open a second terminal on the host. Run <code>aih join</code> and leave it waiting. You’ll paste the full highlighted line into the laptop terminal in the next step.</p>
+          <p>In a second terminal on the host, run the matching <code>aih join</code> command. Leave it waiting. In the next step, you’ll send the highlighted link privately to your laptop.</p>
           <figure>
             <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Host · Terminal 2</figcaption>
-            <pre><span class="local"><b>aih join</b><span class="host-pipe"></span></span>
+            <pre><span class="local" id="relay-join"><b>aih join</b><span class="host-pipe"></span><span class="swarm"> --swarm 'magnet:?xt=urn:aih:swarm:92b8…e314&amp;x.aih.bootstrap=https://relay.example.ts.net'</span></span>
 <span class="output"><mark>aih+relay://relay.example.ts.net?s=…&amp;g=…</mark>
 This pairing code is valid for up to 5 minutes.
 Waiting for a device to scan this code…</span></pre>
           </figure>
-          <p class="hint">Keep the link private. The example shortens both values with <code>…</code> and omits the QR code.</p>
+          <p class="hint">The laptop needs only this link. Never paste it into this page. The example omits the QR code and shortens both values with <code>…</code>.</p>
         </section>
         <section class="step">
           <h3>Pair the laptop with the host</h3>
-          <p>Run the command on your laptop <strong>first</strong>. Then copy the full link from <strong>Host · Terminal 2</strong>, <span data-powershell="paste it at the PowerShell prompt and press Enter.">paste it here, press Enter and then Ctrl+D.</span></p>
+          <p>Run the command on your laptop <strong>first</strong>. Then copy the full link from <strong>Host · Terminal 2</strong>, <span data-powershell="paste it at the PowerShell prompt and press Enter.">paste it into the laptop terminal, press Enter and then Ctrl+D.</span></p>
           <figure>
             <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Laptop</figcaption>
             <pre><span class="local"><span data-powershell="Read-Host 'Pairing link' | "></span><b>aih conn add</b> - --name studio</span>

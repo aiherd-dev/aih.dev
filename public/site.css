@@ -121,6 +121,13 @@ pre .local .copy {position:absolute;right:-1rem;top:-.25rem;color:#c7cde6;text-i
 .step mark {background:#26335b;color:#c8d6ff;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .step .pin {background:#123e36;color:#87ffce;padding:0 .25em;font-weight:600}
 .step .hint {margin:0;padding:1rem var(--inset) 1.25rem;max-width:none;border-top:1px solid var(--panel-line)}
+#relay-builder {margin:1rem var(--inset);font-size:.92rem}
+#relay-builder label:not([hidden]) {display:block;margin-top:.8rem}
+#relay-builder input:not([type=checkbox]) {display:block;width:100%;margin-top:.35rem;padding:.65rem .75rem;background:#191c24;color:white;border:1px solid #515868;border-radius:.45rem;font:.9rem var(--mono)}
+#relay-builder input::placeholder {color:#a2a8b8}
+#relay-builder input[type=checkbox] {margin:0 .3rem 0 0;accent-color:var(--blue)}
+#relay-feedback {display:block;color:#aab6ff;line-height:1.5;margin-top:.6rem}
+
 
 .band {border-top:1px solid var(--line)}
 .explainer {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:2rem;padding-block:3rem}

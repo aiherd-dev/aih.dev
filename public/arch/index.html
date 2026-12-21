@@ -229,7 +229,8 @@
           <li>Pose as your device or as the host without that side's key.</li>
           <li>Change the page code that handles a link's key.</li>
         </ul>
-        <p>To pair devices and connect over SSH through <a href="/#relay">your own relay</a>, use <code>--swarm</code>. The commands <code>aih share</code>, <code>aih expose create</code> and <code>aih invite</code> don't support custom relays yet.</p>
+        <p>For SSH through <a href="/#relay">your own relay</a>, start the host with <code>--swarm</code>. The host checks the profile against the installer’s hash. The laptop gets the relay address and hash from the private pairing link. You don’t need to copy a profile file.</p>
+        <p>The commands <code>aih share</code>, <code>aih expose create</code> and <code>aih invite</code> don't support custom relays yet.</p>
       </div>
     </section>
   </main>

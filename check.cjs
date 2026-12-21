@@ -107,6 +107,35 @@ async function checkRecovery(page, widths) {
   }
 }
 
+async function checkFaq(page, widths) {
+  const faq = base + 'faq/';
+  const loaded = page.waitForResponse(faq);
+  await page.getByRole('navigation', {name:'Main'}).getByRole('link', {name:'FAQ'}).click();
+  await page.waitForURL(faq);
+  const response = await loaded;
+  assert.equal(response.status(), 200);
+  if (new URL(base).hostname === 'aih.dev') {
+    assert.match(response.headers()['cache-control'], /\bno-transform\b/);
+  }
+  assert.equal(await page.locator('header [aria-current="page"]').innerText(), 'FAQ');
+  assert.deepEqual(await page.locator('main h2').allTextContents(),
+    ['Why HTTP?', 'How does it work?', 'Is it safe?', 'Why do I need to log in?']);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [...widths, 379, 480, 481, 640, 641]) {
+    await page.setViewportSize({width, height:800});
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'FAQ overflows at ' + width);
+    assert(await page.locator('header a[href="/faq/"]').isVisible());
+  }
+  await page.locator('#security a[href="/arch/#transport"]').click();
+  await page.waitForURL(base + 'arch/#transport');
+  await page.locator('#transport').waitFor();
+  await page.locator('footer a[href="/faq/"]').click();
+  await page.locator('#login a[href="/#relay"]').click();
+  await page.locator('#relay .step-next').waitFor();
+  assert.equal(await page.locator('#relay .step:visible').count(), 1);
+  assert(await page.locator('header a[href="/faq/"]').isVisible());
+}
+
 async function main() {
   const browser = await chromium.launch({channel: process.env.PLAYWRIGHT_CHANNEL || undefined});
   try {
@@ -493,14 +522,18 @@ async function main() {
     assert.equal(await fallback.locator('.step-controls').count(), 0);
     assert(await fallback.locator('header a[href="' + source + '"]').isVisible());
     assert.equal(await fallback.locator('#powershell code').textContent(), powershell);
+    const faqResponse = await fallback.goto(base + 'faq');
+    assert.equal(faqResponse.status(), 200);
+    assert.equal(await fallback.locator('.faq section:visible').count(), 4);
     await fallback.close();
     await checkArchitecture(page, widths);
     // A first visit must support jumping straight to the last chapter,
     // even when the server only supplies whole files and the cache is cold.
     await page.context().route('**/ssh-recovery.mp4', route => route.continue());
     await checkRecovery(page, widths);
+    await checkFaq(page, widths);
     assert.deepEqual(errors, []);
-    console.log('All examples, relay commands, video playback, captions, spacing, copy buttons, keyboard navigation, setup, deep links and ' + widths.length + ' viewport sizes passed.');
+    console.log('All examples, FAQ, relay commands, video playback, captions, spacing, copy buttons, keyboard navigation, setup, deep links and ' + widths.length + ' viewport sizes passed.');
   } finally {
     await browser.close();
   }

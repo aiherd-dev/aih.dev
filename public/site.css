@@ -161,6 +161,14 @@ footer {padding:1.6rem 0 2.6rem;border-top:1px solid var(--line)}
 footer .brand {font-size:1.05rem}
 footer div {color:var(--muted)}
 
+.top nav [aria-current=page] {color:var(--blue)}
+.faq {padding-bottom:2rem}
+.faq h1 {padding:clamp(2.5rem,6vw,4.5rem) 0 2.5rem}
+.faq section {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.85rem 2rem;padding-block:2rem;border-top:1px solid var(--line)}
+.faq h2 {font-size:1.55rem;letter-spacing:-.03em}
+.faq p {max-width:43em;text-wrap:pretty}
+.faq h2+p {margin-top:0}
+
 .arch-intro {padding:4.5rem 0 2.5rem}
 .arch-intro p {font-size:1.15rem;line-height:1.55;max-width:40em;margin-top:1.1rem;text-wrap:pretty}
 .arch-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2rem 3.5rem;align-items:start;padding-block:3rem;border-top:1px solid var(--line)}
@@ -254,6 +262,7 @@ footer div {color:var(--muted)}
 }
 @media(max-width:900px) {
   .top nav {gap:1.1rem}
+  .faq section {grid-template-columns:minmax(0,1fr);padding-block:1.6rem}
   .hero,.explainer,.arch-row {grid-template-columns:minmax(0,1fr);gap:1.6rem}
   .hero {padding-top:3rem}
   .examples {grid-template-columns:minmax(0,1fr);gap:1rem}
@@ -264,9 +273,11 @@ footer div {color:var(--muted)}
   article {grid-column:1;scroll-margin-top:14rem}
   .setup li {display:flex;flex-direction:column}
 }
+@media(max-width:640px) {
+  .top nav :is([href="#how"],[href="/arch/"]) {display:none}
+}
 @media(max-width:600px) {
   .top nav {font-size:.88rem}
-  .top nav :is([href="#how"],[href="/arch/"]) {display:none}
   .arch-intro {padding-top:3rem}
   .dg {padding:.6rem}
   .brand {font-size:1.15rem}
@@ -289,11 +300,14 @@ footer div {color:var(--muted)}
   footer {flex-wrap:wrap;gap:1rem}
   footer div {font-size:.88rem;gap:1.1rem;flex-wrap:wrap}
 }
-@media(max-width:429px) {
+@media(max-width:480px) {
   .top nav :is([href="#examples"],[href="/#examples"]) {display:none}
 }
 @media(max-width:379px) {
   .tabs a {padding-inline:.35rem;gap:.3rem}
-  footer div,.top nav {gap:.75rem;font-size:.82rem}
+  footer div {gap:.75rem;font-size:.82rem}
+  .top .brand {gap:.35rem}
+  .top nav {gap:.3rem;font-size:.82rem}
+  .top .button {padding-inline:.65em}
   .snippet code {font-size:.8rem}
 }

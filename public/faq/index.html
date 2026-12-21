@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frequently asked questions — aih.dev</title>
+  <meta name="description" content="Why aih tunnels over HTTP, how the relay connects devices behind routers, what it can see, and when you need to sign in.">
+  <link rel="canonical" href="https://aih.dev/faq/">
+  <link rel="icon" href="/icon.png" type="image/png">
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap top">
+    <a href="/" class="brand" aria-label="aih.dev home"><img src="/icon.png" width="33" height="33" alt="">aih.dev</a>
+    <nav aria-label="Main">
+      <a href="/#examples">Use cases</a>
+      <a href="/arch/">How it works</a>
+      <a href="/faq/" aria-current="page">FAQ</a>
+      <a class="github" href="https://github.com/aiherd-dev/aih" aria-label="Source on GitHub (MIT)" title="View source on GitHub"><img src="/github.svg" width="24" height="24" alt=""></a>
+      <a href="/#setup" class="button">Get started</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap faq">
+    <h1>Frequently asked <span>questions.</span></h1>
+
+    <section id="why-http">
+      <h2>Why HTTP?</h2>
+      <p>HTTP is the lingua franca of the web. Most networks already allow outbound HTTPS on port 443, so you can usually connect without changing firewall rules or opening ports on your router.</p>
+    </section>
+
+    <section id="how-it-works">
+      <h2>How does it work?</h2>
+      <div>
+        <p>Your laptop and the host each make an outbound connection to the public relay, <code>aih-relay</code>. It forwards encrypted HTTP requests and responses between them. This works even when both devices are behind several routers and neither has a public IP address.</p>
+        <p><a href="/arch/">See how the tunnel works</a></p>
+      </div>
+    </section>
+
+    <section id="security">
+      <h2>Is it safe?</h2>
+      <div>
+        <p>Your devices encrypt the contents of the tunnel end to end with Oblivious HTTP (OHTTP). The relay can see <a href="/arch/#transport">metadata such as IP addresses and traffic volume</a>, but it can’t read your files, commands or keystrokes.</p>
+        <p><code>aih</code> passed our security review using <a href="https://help.openai.com/en/articles/20001258-openai-daybreak-trusted-access">Daybreak Blue</a>. We’re working toward an independent audit and expanding our fuzz tests, which feed unexpected inputs to <code>aih</code> to catch bugs.</p>
+      </div>
+    </section>
+
+    <section id="login">
+      <h2>Why do I need to log in?</h2>
+      <div>
+        <p>You sign in on the host so the public relay can identify the account that owns the tunnel. Anyone with an <code>aih share</code> link can open it without an account, so share the link privately.</p>
+        <p>If you run your own relay, you can choose which identity provider to trust or keep the relay inside your private network. For SSH, you can <a href="/#relay">run a relay on Tailscale</a> and let your network control access without <code>aih login</code>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="/" aria-label="aih.dev home"><img src="/icon.png" width="27" height="27" alt="">aih.dev</a>
+    <div><a href="/arch/">Architecture</a><a href="/faq/" aria-current="page">FAQ</a><a href="https://github.com/aiherd-dev/homebrew-aiherd/releases/latest">Downloads</a><a href="https://github.com/aiherd-dev/aih">GitHub</a><a href="https://aiherd.dev/">AIHerd</a></div>
+  </footer>
+</body>
+</html>

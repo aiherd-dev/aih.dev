@@ -4,8 +4,15 @@ const {chromium} = require('playwright');
 const base = process.argv[2] || 'http://127.0.0.1:4173/';
 
 async function checkArchitecture(page, widths) {
+  const loaded = page.waitForResponse(base + 'arch/');
   await page.locator('#how a[href="/arch/"]').click();
   await page.waitForURL(base + 'arch/');
+  const response = await loaded;
+  assert.equal(response.status(), 200);
+  // Prevent injected analytics scripts that conflict with the site's script policy.
+  if (new URL(base).hostname === 'aih.dev') {
+    assert.match(response.headers()['cache-control'], /\bno-transform\b/);
+  }
   await page.evaluate(() => document.fonts.ready);
   const diagrams = page.locator('.dg svg[role=img]:visible');
   for (const width of [...widths, 355, 515, 516, 631, 1082, 1083, 1266]) {

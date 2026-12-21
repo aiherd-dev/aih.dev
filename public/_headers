@@ -6,6 +6,9 @@
 /
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
+/arch/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 /install.ps1
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate, no-transform

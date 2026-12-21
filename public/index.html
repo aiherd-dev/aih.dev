@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>aih.dev — Tunnel everything over HTTP</title>
+  <meta name="description" content="Demo a localhost app with aih expose, send read-only file links with aih share, and reach your workstation with aih ssh. All over encrypted HTTP.">
+  <link rel="canonical" href="https://aih.dev/">
+  <link rel="icon" href="/icon.png" type="image/png">
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/site.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="app" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 6.5h.1m3 0h.1"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M9 15l6-6m-5 0 4-4a4 4 0 1 1 5.7 5.7L16 14m-2 1-4 4a4 4 0 1 1-5.7-5.7L8 10"/></symbol>
+    <symbol id="container" viewBox="0 0 24 24"><path d="m12 2 10 5v10l-10 5-10-5V7Z"/><path d="m2 7 10 5 10-5M12 12v10M7 4.5l10 5"/></symbol>
+    <symbol id="network" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="6" rx="1.5"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/></symbol>
+    <symbol id="port" viewBox="0 0 24 24"><rect x="2" y="6" width="5" height="12" rx="1.5"/><rect x="17" y="6" width="5" height="12" rx="1.5"/><path d="M7 12h10m-6-3 3 3-3 3"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm8 0v6h5M9 13h6m-6 4h4"/></symbol>
+    <symbol id="sync" viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 15-4l3 3m0-6v6h-6m6 5a9 9 0 0 1-15 4l-3-3m0 6v-6h6"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M6 3v12m12-6c0 5-4 9-9 9"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/></symbol>
+    <symbol id="desktop" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+  </svg>
+  <template id="step-controls">
+    <div class="step-controls">
+      <span class="step-count" aria-live="polite" aria-atomic="true"><span></span><span class="sr-only"></span></span>
+      <button type="button" class="step-back">Back</button>
+      <button type="button" class="step-next">Next</button>
+    </div>
+  </template>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap top">
+    <a href="/" class="brand" aria-label="aih.dev home"><img src="/icon.png" width="33" height="33" alt="">aih.dev</a>
+    <nav aria-label="Main">
+      <a href="#examples">Use cases</a>
+      <a href="#how">How it works</a>
+      <a class="github" href="https://github.com/aiherd-dev/aih" aria-label="Source on GitHub (MIT)" title="View source on GitHub"><img src="/github.svg" width="24" height="24" alt=""></a>
+      <a href="#setup" class="button">Get started</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap">
+      <div class="pitch">
+        <h1>Tunnel everything <span>over HTTP.</span></h1>
+        <p>Demo a local app, share a file, or SSH into your workstation with one CLI. No public IP or inbound ports required.</p>
+      </div>
+      <div class="get">
+        <nav class="platform install-platform" aria-label="Installation and example commands">
+          <a href="#brew">macOS<span> · Homebrew</span></a><a href="#curl">Linux<span> · curl</span></a><a href="#powershell">Windows<span> · PowerShell</span></a>
+        </nav>
+        <div class="commands">
+          <div id="brew" class="snippet lead install"><code><a href="#host-mac">brew install</a> <span class="flag">aiherd-dev/aiherd/aih</span></code></div>
+          <div id="curl" class="snippet lead install"><code><a href="#host-linux">curl -fsSL</a> https://aih.dev/install.sh | bash &amp;&amp;
+export PATH="$PATH:<wbr>$HOME/.local/bin"</code></div>
+          <div id="powershell" class="snippet lead install"><code><a href="#host-windows">Invoke-RestMethod</a> https://aih.dev/install.ps1 | Invoke-Expression</code></div>
+          <div class="snippet lead"><code><a href="#expose">aih expose</a><span class="host-pipe"></span> create http://localhost:3000</code></div>
+          <div class="snippet lead unix-host"><code><a href="#share">aih share</a> ./report.md</code></div>
+          <div class="snippet lead windows-host" hidden><code><a href="#rdp">aih rdp</a></code></div>
+          <div class="snippet lead"><code><a href="#shell">aih ssh</a> studio</code></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="examples" class="wrap examples" aria-label="Use cases">
+      <nav class="tabs" aria-label="Tunnel examples">
+        <a href="#expose"><svg aria-hidden="true"><use href="#app"/></svg>Local app<small>aih expose</small></a>
+        <a href="#share"><svg aria-hidden="true"><use href="#link"/></svg>File link<small>aih share</small></a>
+        <a href="#shell"><svg aria-hidden="true"><use href="#terminal"/></svg>SSH<small>aih ssh</small></a>
+        <a href="#docker"><svg aria-hidden="true"><use href="#container"/></svg>Docker<small>aih invite</small></a>
+        <a href="#relay"><svg aria-hidden="true"><use href="#network"/></svg>Private relay<small>--swarm</small></a>
+        <a href="#forward"><svg aria-hidden="true"><use href="#port"/></svg>Port forwarding<small>aih ssh -L</small></a>
+        <a href="#copy-file"><svg aria-hidden="true"><use href="#file"/></svg>SCP<small>aih scp</small></a>
+        <a href="#sync-files"><svg aria-hidden="true"><use href="#sync"/></svg>rsync<small>aih rsync</small></a>
+        <a href="#git"><svg aria-hidden="true"><use href="#branch"/></svg>Git<small>aih git</small></a>
+        <a href="#rdp"><svg aria-hidden="true"><use href="#desktop"/></svg>RDP<small>aih rdp</small></a>
+      </nav>
+      <article id="expose">
+        <div>
+          <h2>Let a teammate try your local app.</h2>
+          <p>Run the first command on your dev machine and send the link privately. Your teammate can open the HTTPS link in a browser. If your CLI prints <code>aih+expose://…</code>, paste it into the <a href="https://web.aiherd.dev/expose/">browser viewer</a>.</p>
+          <p class="hint">Anyone with the link can read and change data. No account or pairing is needed. For apps that need WebSockets, use the second command and visit <code>http://127.0.0.1:8080</code>.</p>
+        </div>
+        <figure>
+          <figcaption>aih expose</figcaption>
+          <pre><span class="comment"># On your dev machine</span>
+<span class="local" data-on="host"><b>aih expose</b><span class="host-pipe"></span> create http://localhost:3000 <span class="flag">--expires 30m</span></span>
+
+<span class="comment"># Optional local listener</span>
+<span class="local" data-on="teammate"><span data-powershell="">read -r link &amp;&amp; </span><b>aih expose</b> connect <span data-powershell="(Read-Host 'Private link')">"$link"</span></span></pre>
+        </figure>
+      </article>
+      <article id="share">
+        <div>
+          <h2>Send a report straight from disk.</h2>
+          <p>On macOS and Linux, <code>aih share</code> prints a temporary, read-only URL. Send the full URL privately. Anyone with it can preview or download the report in a browser without an account.</p>
+          <p class="hint">On Windows, open the URL in your browser. The Windows CLI does not include <code>aih share</code>.</p>
+          <p class="hint">If your CLI supports <code>--get</code>, <code>-g</code> reads the URL from your clipboard and saves the file in the current directory.</p>
+          <p class="hint">Sharing a folder? People can see live changes and hidden files, even those in <code>.gitignore</code>. Check the folder before sending the link.</p>
+        </div>
+        <figure>
+          <figcaption>aih share</figcaption>
+          <pre><span class="comment"># Share one Markdown file</span>
+<span class="local" data-on="host"><b>aih share</b> ./report.md <span class="flag">--expires 2h</span></span>
+<span class="output">https://share.aiherd.dev/#v=1&amp;…</span>
+
+<span class="comment"># Copy the file URL, then type this</span>
+<span class="local" data-on="teammate" data-reads-clipboard><b>aih share</b> <span class="flag">-g</span></span>
+<span class="output">Downloaded report.md</span>
+
+<span class="comment"># Or share a live folder</span>
+<span class="local" data-on="host"><b>aih share</b> ./screenshots <span class="flag">--expires 30m</span></span></pre>
+        </figure>
+      </article>
+      <article id="shell">
+        <div>
+          <h2>Check on a build from anywhere.</h2>
+          <p>Left a build running on your workstation? Open a shell on <code>studio</code> from your laptop and follow its log.</p>
+          <p class="hint">For a quick check, run <code>aih ssh studio uptime</code> without opening an interactive shell.</p>
+        </div>
+        <figure>
+          <figcaption>Example session</figcaption>
+          <pre><span class="local" data-on="laptop"><b>aih ssh</b> studio</span>
+<span class="remote">tail -f ~/build.log</span>
+<span class="output">[ 94%] Linking executable
+[100%] Built target api</span>
+<span class="cursor"></span></pre>
+        </figure>
+      </article>
+      <article id="docker" class="walkthrough">
+        <div>
+          <h2>SSH into a Docker container.</h2>
+        </div>
+        <section class="step">
+          <h3>Create a private invite</h3>
+          <p>Run this on a <a href="#setup">signed-in host</a> and leave Terminal 1 open. Use the name of a trusted, running Linux container in place of <code>devbox</code>.</p>
+          <figure>
+            <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Terminal 1 · Host</figcaption>
+            <pre><span class="local"><b>aih invite</b><span class="host-pipe"></span> --name devbox</span>
+<span class="output">On the new machine, run:
+
+  <mark class="invite-command">curl -fsSL https://aiherd.dev/install.sh | bash -s -- serve --invite 'aih+relay://relay.example?s=…' --invite-name 'devbox'</mark>
+
+The invite is good for 10 minutes. Waiting for the new herd…</span></pre>
+          </figure>
+          <p class="hint">Keep the highlighted command private. You’ll use your full invite URL in step 3. This example shortens it to <code>…</code>.</p>
+        </section>
+        <section class="step">
+          <h3>Open a shell in the container</h3>
+          <p>Open Terminal 2 on the Docker host. Start Bash inside <code>devbox</code> with history disabled so it won’t save the private invite.</p>
+          <figure>
+            <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Terminal 2 · Docker host</figcaption>
+            <pre><span class="local">docker exec -it devbox bash --norc +o history</span>
+<span class="output">bash-5.2# </span><span class="cursor"></span></pre>
+          </figure>
+          <p class="hint">The container needs Bash, curl, CA certificates, tar and coreutils. Leave this shell open for the next step.</p>
+        </section>
+        <section class="step">
+          <h3>Paste the invite into devbox</h3>
+          <p>In <strong>Terminal 1</strong>, copy from <code>curl</code> through <code>--invite-name 'devbox'</code>, including your full URL. Paste it into <strong>Terminal 2</strong> and press Enter.</p>
+          <figure>
+            <figcaption><svg aria-hidden="true"><use href="#container"/></svg>Terminal 2 · devbox</figcaption>
+            <pre><span class="output">bash-5.2# </span><mark class="invite-command">curl -fsSL https://aiherd.dev/install.sh | bash -s -- serve --invite 'aih+relay://relay.example?s=…' --invite-name 'devbox'</mark>
+<span class="comment">…</span>
+<span class="output">No systemd here: AIHerd is installed in /root/.local/bin and runs in the foreground.
+Pairing code <mark class="pin">482</mark> — type it at the `aih invite` prompt on the inviting machine.</span></pre>
+          </figure>
+          <p class="hint">Leave Terminal 2 running. Copy just the three highlighted digits back to Terminal 1.</p>
+        </section>
+        <section class="step">
+          <h3>Approve the container</h3>
+          <p>Paste the code from <strong>Terminal 2</strong> at the pairing prompt in <strong>Terminal 1</strong> and press Enter. Your container will print its own code.</p>
+          <figure>
+            <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Terminal 1 · Host</figcaption>
+            <pre><span class="output">"a1b2c3d4e5f6" ("Debian GNU/Linux 12 (bookworm)") wants to pair via "relay". Enter the pairing code shown on that device.
+Pairing code (3 or 6 digits, blank to cancel): <mark class="pin">482</mark>
+Device paired.
+Added devbox to your account — `aih ssh 'devbox'` works once it connects.</span></pre>
+          </figure>
+          <p class="hint">Approve only your own request. Your paired phones will also have access to the container.</p>
+        </section>
+        <section class="step">
+          <h3>Connect over SSH</h3>
+          <p>When Terminal 2 prints <code>This herd joined your account.</code>, leave it running. In <strong>Terminal 1</strong>, connect to <code>devbox</code> and run <code>hostname</code> to check where you landed.</p>
+          <figure>
+            <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Terminal 1 · Host → devbox</figcaption>
+            <pre><span class="local"><b>aih ssh</b> devbox</span>
+<span class="output">root@a1b2c3d4e5f6:/# </span>hostname
+<span class="output">a1b2c3d4e5f6
+root@a1b2c3d4e5f6:/# </span><span class="cursor"></span></pre>
+          </figure>
+          <p class="hint">The hostname matches the pairing request. No SSH daemon or published Docker port is needed.</p>
+        </section>
+      </article>
+      <article id="relay" class="walkthrough">
+        <div>
+          <h2>Run your own relay.</h2>
+        </div>
+        <section class="step">
+          <h3>Start aih-relay on Linux</h3>
+          <p>Use an x86-64 or ARM64 Linux machine on the same Tailscale network as your host and laptop. Enable MagicDNS and HTTPS certificates. Run the <a href="https://aiherd.dev/install-relay.sh">installer</a> as a regular user with systemd, Bash, curl and Python 3.</p>
+          <figure>
+            <figcaption><svg aria-hidden="true"><use href="#network"/></svg>Relay · Linux</figcaption>
+            <pre><span class="local">curl -fsSLo install-relay.sh https://aiherd.dev/install-relay.sh &amp;&amp;
+bash install-relay.sh</span>
+<span class="output">Relay: https://relay.example.ts.net
+Public profile: <mark>/home/ada/.local/share/aih-relay/identity/genesis.json</mark>
+Genesis SHA-256: 92b8…e314
+Service: systemctl --user status aih-relay.service</span></pre>
+          </figure>
+          <p class="hint">The installer starts <a href="https://github.com/aiherd-dev/aih-relay">aih-relay</a> as a systemd user service. If Tailscale Serve needs extra permissions, follow the installer’s prompt. To keep the relay running after logout, run <code>loginctl enable-linger "$USER"</code>.</p>
+        </section>
+        <section class="step">
+          <h3>Copy the public profile to both devices</h3>
+          <p>Transfer <code>genesis.json</code> unchanged from the relay to the host and laptop over a trusted channel. On each device, open a terminal in the folder with that file and check the relay address.</p>
+          <figure>
+            <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Host and laptop</figcaption>
+            <pre><span class="local"><b>aih org-relay show</b> --swarm ./genesis.json</span>
+<span class="output">https://relay.example.ts.net</span></pre>
+          </figure>
+          <p class="hint"><code>--swarm</code> selects the relay profile for this command. The profile contains the relay’s public key. Keep <code>relay.key</code> on the relay.</p>
+        </section>
+        <section class="step">
+          <h3>Start the host on your relay</h3>
+          <p>On the computer you want to SSH into, start the gateway with the profile. Use a host with no other <code>aih</code> server running. Leave this terminal open.</p>
+          <figure>
+            <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Host · Terminal 1</figcaption>
+            <pre><span class="local"><b>aih serve</b><span class="host-pipe"></span> --swarm ./genesis.json</span>
+<span class="output">proxy:  aih+relay://relay.example.ts.net?s=…&amp;g=…</span></pre>
+          </figure>
+          <p class="hint">Keep the printed link private. Your tailnet controls relay access, so you can skip <code>aih login</code>.</p>
+        </section>
+        <section class="step">
+          <h3>Get a private pairing link</h3>
+          <p>Open a second terminal on the host in the same folder. Run <code>aih join</code> and leave it waiting. You’ll paste the full highlighted line into the laptop terminal in the next step.</p>
+          <figure>
+            <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Host · Terminal 2</figcaption>
+            <pre><span class="local"><b>aih join</b><span class="host-pipe"></span> --swarm ./genesis.json</span>
+<span class="output"><mark>aih+relay://relay.example.ts.net?s=…&amp;g=…</mark>
+This pairing code is valid for up to 5 minutes.
+Waiting for a device to scan this code…</span></pre>
+          </figure>
+          <p class="hint">Keep the link private. The example shortens both values with <code>…</code> and omits the QR code.</p>
+        </section>
+        <section class="step">
+          <h3>Pair the laptop with the host</h3>
+          <p>Run the command on your laptop <strong>first</strong>. Then copy the full link from <strong>Host · Terminal 2</strong>, <span data-powershell="paste it at the PowerShell prompt and press Enter.">paste it here, press Enter and then Ctrl+D.</span></p>
+          <figure>
+            <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Laptop</figcaption>
+            <pre><span class="local"><span data-powershell="Read-Host 'Pairing link' | "></span><b>aih conn add</b> - --name studio --swarm ./genesis.json</span>
+<span class="output"><mark>aih+relay://relay.example.ts.net?s=…&amp;g=…</mark>
+Pairing code <mark class="pin">731</mark> — approve it on relay.example.ts.net to let this machine in.</span></pre>
+          </figure>
+          <p class="hint">The message names the relay. Enter the code on the host in <strong>Terminal 2</strong>.</p>
+        </section>
+        <section class="step">
+          <h3>Approve the laptop and connect</h3>
+          <p>Check the device name on the host. Enter the code from your laptop only if you recognize the request.</p>
+          <figure>
+            <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Host · Terminal 2</figcaption>
+            <pre><span class="output">Pairing code (3 or 6 digits, blank to cancel): <mark class="pin">731</mark>
+Device paired.</span></pre>
+          </figure>
+          <figure>
+            <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Laptop</figcaption>
+            <pre><span class="output">Saved studio (relay.example.ts.net) — `aih ssh studio` works now. AIHerd lists it on its next launch.</span>
+<span class="local"><b>aih ssh</b> --swarm ./genesis.json studio</span></pre>
+          </figure>
+          <p class="hint">The saved connection remembers the relay, so <code>aih ssh studio</code> also works. Your SSH session travels through the private relay over encrypted HTTP.</p>
+        </section>
+      </article>
+      <article id="forward">
+        <div>
+          <h2>Preview a site on your workstation.</h2>
+          <p>Your dev server listens on port 3000 on <code>studio</code>. Forward it to your laptop, then open <code>http://127.0.0.1:8080</code> in your browser.</p>
+          <p class="hint">Only the laptop’s loopback address listens. Keep the command running and press Ctrl+C to close the tunnel.</p>
+        </div>
+        <figure>
+          <figcaption>Local port forward</figcaption>
+          <pre><span class="local" data-on="laptop · T1"><b>aih ssh</b> studio -N -L 127.0.0.1:8080:127.0.0.1:3000</span>
+
+<span class="comment"># In a second terminal on your laptop</span>
+<span class="local" data-on="laptop · T2">curl http://127.0.0.1:8080</span></pre>
+        </figure>
+      </article>
+      <article id="copy-file">
+        <div>
+          <h2>Bring a build artifact home.</h2>
+          <p>Download a release archive straight from your build machine into the current directory with <code>scp</code>.</p>
+          <p class="hint">To send a file the other way, put the remote destination last. Replace the example paths with your own.</p>
+        </div>
+        <figure>
+          <figcaption>File transfer</figcaption>
+          <pre><span class="comment"># Download from studio</span>
+<span class="local" data-on="laptop"><b>aih scp</b> studio:dist/app.zip .</span>
+
+<span class="comment"># Upload to studio</span>
+<span class="local" data-on="laptop"><b>aih scp</b> notes.md studio:~/</span></pre>
+        </figure>
+      </article>
+      <article id="sync-files">
+        <div>
+          <h2>Collect the latest results.</h2>
+          <p>Pull a folder of test results from <code>studio</code>. Run the same command again after the next test run to transfer only changes.</p>
+          <p class="hint">Install rsync on both machines. The trailing slash copies the contents of <code>results/</code> into your local folder.</p>
+        </div>
+        <figure>
+          <figcaption>Incremental sync</figcaption>
+          <pre><span class="comment"># Preview changes</span>
+<span class="local" data-on="laptop"><b>aih rsync</b> -avn studio:results/ ./results/</span>
+
+<span class="comment"># Sync to this laptop</span>
+<span class="local" data-on="laptop"><b>aih rsync</b> -av studio:results/ ./results/</span></pre>
+        </figure>
+      </article>
+      <article id="git">
+        <div>
+          <h2>Fetch a branch you never pushed.</h2>
+          <p>Clone a repository directly from your workstation, including commits that exist only on that machine. Uncommitted edits stay on <code>studio</code>.</p>
+          <p class="hint">Install Git on both machines. The clone remembers the SSH command in its local Git config for future fetches.</p>
+        </div>
+        <figure>
+          <figcaption>Git over SSH</figcaption>
+          <pre><span class="local" data-on="laptop"><b>aih git</b> clone studio:projects/api ./api</span>
+<span class="output">Cloning into 'api'...</span>
+
+<span class="comment"># After more commits on studio</span>
+<span class="local" data-on="laptop">git -C api fetch</span></pre>
+        </figure>
+      </article>
+      <article id="rdp">
+        <div>
+          <h2>Connect to a remote desktop.</h2>
+          <p><code>aih rdp</code> carries RDP packets over encrypted HTTP, so you don’t have to expose your computer’s RDP port to the internet.</p>
+          <p class="hint">Choose a paired computer if prompted. Keep the command running while you use your RDP client.</p>
+        </div>
+        <figure>
+          <figcaption>aih rdp</figcaption>
+          <pre><span class="local" data-on="laptop"><b>aih rdp</b></span></pre>
+        </figure>
+      </article>
+    </section>
+
+    <section class="band" id="how">
+      <div class="wrap explainer">
+        <h2>How the tunnel works</h2>
+        <div>
+          <p>The <code>aih</code> server and client use a pre-shared key to communicate through encrypted HTTP requests. An intermediary, <code>aih-relay</code>, forwards the encrypted traffic between them.</p>
+          <p>The client can run as WebAssembly (WASM) inside a web page. This lets you share a single resource from your laptop through a temporary URL, without requiring the recipient to install anything.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup" class="wrap setup">
+      <h2>Pair your first two devices</h2>
+      <p>To expose a local app, complete the first step. For SSH, continue with the next two steps to pair your laptop.</p>
+      <ol>
+        <li>
+          <div><h3>Start aih server on the host</h3>
+          <p>Install the CLI on the machine you want to reach. If AIHerd.app already provides <code>aih</code>, skip the install and <code>aih serve</code>. The app runs the service for you.</p>
+          <p>Follow the browser sign-in instructions from <code>aih login</code>. You can now <a href="#expose">expose an app</a>. On macOS and Linux you can also <a href="#share">share a file</a>.</p></div>
+          <div>
+            <nav class="platform host-platform" aria-label="Host operating system">
+              <a href="#host-mac">macOS</a><a href="#host-linux">Linux</a><a href="#host-windows">Windows</a>
+            </nav>
+            <div id="host-mac" class="platform-pane">
+              <div class="snippet"><code>brew install <span class="flag">aiherd-dev/aiherd/aih</span> &amp;&amp;
+aih serve</code></div>
+              <p>Requires macOS 14 or later. Leave this terminal running and sign in from a second terminal.</p>
+              <div class="snippet"><code>aih login</code></div>
+              <p>For aih 6.0.14, use the <a href="https://github.com/aiherd-dev/homebrew-aiherd/blob/774ce417b6d07db9e51fcdc29bd2cd5a344d1c07/README.md#install-the-command-line-only">Homebrew login instructions</a>.</p>
+            </div>
+            <div id="host-linux" class="platform-pane">
+              <div class="snippet"><code>curl -fsSL https://aih.dev/install.sh | bash &amp;&amp;
+export PATH="$PATH:<wbr>$HOME/.local/bin"</code></div>
+              <div class="snippet"><code>aih login</code></div>
+              <p>The <a href="https://aih.dev/install.sh">installer</a> starts a systemd user service and may ask for sudo to keep it running after logout. For a container, use <a href="#docker">an invite</a> instead.</p>
+            </div>
+            <div id="host-windows" class="platform-pane">
+              <div class="snippet"><code>Invoke-RestMethod https://aih.dev/install.ps1 | Invoke-Expression</code></div>
+              <p>Use PowerShell 5.1 or newer with TLS 1.2 on x64 Windows 10 (1809+) or Windows 11. The <a href="/install.ps1">installer</a> adds the CLI to your user PATH. No admin rights, desktop app or Windows service required.</p>
+              <p><a href="https://github.com/aiherd-dev/homebrew-aiherd/releases/tag/aih-windows-v6.0.14">Windows CLI ZIP and checksum</a> · <a href="https://aiherd.dev/app-license/">Binary license</a></p>
+              <div class="snippet"><code>aih serve --socket \\.\pipe\aih-cli</code></div>
+              <p>Leave this window open. In a second PowerShell window, sign in through the same private pipe. The default pipe is reserved for the Windows service.</p>
+              <div class="snippet"><code>aih login --socket \\.\pipe\aih-cli</code></div>
+              <p>For pairing, run <code>aih join --socket \\.\pipe\aih-cli</code> in the same window.</p>
+            </div>
+          </div>
+        </li>
+        <li>
+          <div><h3>Pair a laptop for SSH</h3>
+          <p>Run this on the host and leave it open.</p>
+          <div class="snippet"><code>aih join<span class="host-pipe"></span></code></div>
+          <p>On your laptop with OpenSSH, install the CLI if needed. Run the pairing command and paste the host’s private link. <span data-powershell="In PowerShell, press Enter.">Press Enter, then Ctrl+D.</span></p></div>
+          <div>
+            <nav class="platform laptop-platform" aria-label="Laptop operating system">
+              <a href="#mac">macOS</a><a href="#linux">Linux</a><a href="#windows">Windows</a>
+            </nav>
+            <div id="mac" class="platform-pane">
+              <div class="snippet"><code>brew install <span class="flag">aiherd-dev/aiherd/aih</span></code></div>
+              <p>If AIHerd.app already provides <code>aih</code>, skip the install. Pair directly from your laptop.</p>
+              <div class="snippet"><code>aih conn add - --name studio</code></div>
+            </div>
+            <div id="linux" class="platform-pane">
+              <div class="snippet"><code>curl -fsSL https://aih.dev/install.sh | bash &amp;&amp;
+export PATH="$PATH:<wbr>$HOME/.local/bin"</code></div>
+              <div class="snippet"><code>aih conn add - --name studio</code></div>
+              <p>Requires systemd. The installer sets up your PATH for future shells. The export makes <code>aih</code> available in this terminal.</p>
+            </div>
+            <div id="windows" class="platform-pane">
+              <div class="snippet"><code>Invoke-RestMethod https://aih.dev/install.ps1 | Invoke-Expression</code></div>
+              <p>Use PowerShell on x64 Windows with OpenSSH Client installed. If AIHerd already provides <code>aih</code>, skip installation.</p>
+              <div class="snippet"><code>Read-Host 'Pairing link' | aih conn add - <span class="flag">--name studio</span></code></div>
+              <p>The PowerShell prompt keeps the private link out of command history.</p>
+            </div>
+          </div>
+        </li>
+        <li>
+          <div><h3>Approve and connect</h3>
+          <p>Enter the code shown on your laptop in the waiting <code>aih join</code> terminal. Approve only your own device. Once paired, run this on the laptop.</p></div>
+          <div class="snippet"><code>aih ssh studio</code></div>
+        </li>
+      </ol>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="/" aria-label="aih.dev home"><img src="/icon.png" width="27" height="27" alt="">aih.dev</a>
+    <div><a href="https://github.com/aiherd-dev/homebrew-aiherd/releases/latest">Downloads</a><a href="https://github.com/aiherd-dev/aih">GitHub</a><a href="https://aiherd.dev/">AIHerd</a></div>
+  </footer>
+  <span role="status" class="sr-only"></span>
+</body>
+</html>

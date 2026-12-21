@@ -1,0 +1,11 @@
+/*
+  Content-Security-Policy: default-src 'none'; style-src 'self' 'sha256-gco8r1zFScgrHC7BH5k2r7HXsxgsXZDiqvyIMwbQB5k='; img-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/install.ps1
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate, no-transform

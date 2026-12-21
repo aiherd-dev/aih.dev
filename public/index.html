@@ -211,16 +211,16 @@ root@a1b2c3d4e5f6:/# </span><span class="cursor"></span></pre>
 bash install-relay.sh</span>
 <span class="output">Relay: https://relay.example.ts.net
 Service: systemctl --user status aih-relay.service
-Use a host CLI with HTTPS support in aih serve --help (newer than 6.0.14).
+Check that aih serve --help lists /v1/swarm/ on the host.
 Run this command on the host.
   <mark>aih serve --swarm https://relay.example.ts.net/v1/swarm/92b8…e314</mark>
-In another terminal on the host, run aih join. Keep the pairing link private.</span></pre>
+After it connects, run aih join in another host terminal. Keep the pairing link private.</span></pre>
           </figure>
-          <p class="hint">Copy the highlighted command from your installer over a trusted channel. The example shortens the hash. Keep <code>relay.key</code> on the relay. See the <a href="https://aiherd.dev/private-relay/">relay guide</a> for permissions, service startup and older CLIs.</p>
+          <p class="hint">Copy the highlighted command from your installer over a trusted channel. The example shortens the hash. Keep <code>relay.key</code> on the relay. See the <a href="https://aiherd.dev/private-relay/">relay guide</a> for permissions, service startup and the file-based setup for older CLIs.</p>
         </section>
         <section class="step">
           <h3>Start the host on your relay</h3>
-          <p>On the computer you want to SSH into, paste the full command from the installer. <span class="windows-host" hidden>Add the <code>--socket</code> option shown below to use a separate Windows pipe. </span>Leave this terminal open.</p>
+          <p>On the computer you want to SSH into, paste the full command from the installer. <span class="unix-host">Make sure no other gateway owns the default socket. </span> <span class="windows-host" hidden>Add the <code>--socket</code> option shown below to use a separate Windows pipe. </span>Wait for the gateway to connect and leave this terminal open.</p>
           <figure>
             <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Host · Terminal 1</figcaption>
             <pre><span class="output"><b>aih serve</b><span class="host-pipe"></span> --swarm https://relay.example.ts.net/v1/swarm/92b8…e314</span>

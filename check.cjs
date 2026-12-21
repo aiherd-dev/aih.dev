@@ -126,6 +126,8 @@ async function main() {
     await page.locator('#docker-tab').click();
     await checkCopy(page.locator('#docker .step:visible .copy'), 'aih invite' + pipe + ' --name devbox');
     const setupExample = ' --swarm https://relay.example.ts.net/v1/swarm/92b8…e314';
+    assert.equal(await page.locator('#relay .windows-host').evaluate(el => el.hidden), false);
+    assert.equal(await page.locator('#relay .unix-host').evaluate(el => el.hidden), true);
     const windowsRelay = await page.locator('#relay .local').allTextContents();
     assert.equal(await page.locator('#relay .step').nth(1).locator('.output').first().textContent(), 'aih serve' + pipe + setupExample);
     assert.equal(windowsRelay[1], 'aih join' + pipe);

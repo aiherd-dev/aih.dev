@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'none'; style-src 'self' 'sha256-gco8r1zFScgrHC7BH5k2r7HXsxgsXZDiqvyIMwbQB5k='; img-src 'self'; media-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'none'; style-src 'self' 'sha256-gco8r1zFScgrHC7BH5k2r7HXsxgsXZDiqvyIMwbQB5k='; img-src 'self'; media-src 'self' blob:; connect-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
 

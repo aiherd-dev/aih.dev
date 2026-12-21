@@ -6,11 +6,11 @@
   <title>Eternal TCP — How aih keeps SSH sessions alive</title>
   <meta name="description" content="Watch a live SSH shell survive a Wi-Fi outage. Learn how aih keeps forwarded TCP sockets open and resumes SSH traffic over encrypted HTTP.">
   <link rel="canonical" href="https://aih.dev/eternal-tcp/">
-  <script src="/eternal-tcp/chapters.js" defer></script>
   <link rel="icon" href="/icon.png" type="image/png">
   <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site.css">
+  <script type="module" src="/eternal-tcp/player.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -37,7 +37,7 @@
         </div>
       </div>
       <figure class="recovery-video">
-        <video controls playsinline preload="metadata" width="1100" height="850" poster="/eternal-tcp/ssh-recovery.jpg" aria-label="An aih SSH session recovering after Wi-Fi is switched off and back on">
+        <video controls playsinline preload="none" width="1100" height="850" poster="/eternal-tcp/ssh-recovery.jpg" aria-label="An aih SSH session recovering after Wi-Fi is switched off and back on">
           <source src="/eternal-tcp/ssh-recovery.mp4" type="video/mp4">
           <track kind="captions" src="/eternal-tcp/ssh-recovery.vtt" srclang="en" label="English">
           <a href="/eternal-tcp/ssh-recovery.mp4">Download the SSH recovery video</a>

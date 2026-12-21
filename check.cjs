@@ -69,13 +69,12 @@ async function checkArchitecture(page, widths) {
 async function checkRecovery(page, widths) {
   async function checkVideo() {
     const video = page.locator('.recovery-video video[controls][playsinline]');
-    await video.evaluate(el => {
-      el.preload = 'auto';
-      el.textTracks[0].mode = 'hidden';
-    });
+    await video.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('video').readyState >= 1);
+    await video.evaluate(el => { el.textTracks[0].mode = 'hidden'; });
     await page.waitForFunction(() => {
       const el = document.querySelector('video');
-      return el.readyState >= 1 && el.textTracks[0].cues?.length === 7;
+      return el.textTracks[0].cues?.length === 7;
     });
     assert(await video.evaluate(el => el.videoWidth === 1100 && Math.abs(el.duration - 40) < 1));
     assert.equal(await video.locator('track[kind=captions]').getAttribute('srclang'), 'en');
@@ -98,7 +97,7 @@ async function checkRecovery(page, widths) {
     await page.setViewportSize({width, height:800});
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'TCP page overflows at ' + width);
   }
-  for (const start of [0, 9.1, 16.38, 32]) {
+  for (const start of [32, 0, 9.1, 16.38]) {
     await page.locator('.chapters [data-start="' + start + '"]').click();
     await page.waitForFunction(time => {
       const video = document.querySelector('video');
@@ -496,6 +495,9 @@ async function main() {
     assert.equal(await fallback.locator('#powershell code').textContent(), powershell);
     await fallback.close();
     await checkArchitecture(page, widths);
+    // A first visit must support jumping straight to the last chapter,
+    // even when the server only supplies whole files and the cache is cold.
+    await page.context().route('**/ssh-recovery.mp4', route => route.continue());
     await checkRecovery(page, widths);
     assert.deepEqual(errors, []);
     console.log('All examples, relay commands, video playback, captions, spacing, copy buttons, keyboard navigation, setup, deep links and ' + widths.length + ' viewport sizes passed.');

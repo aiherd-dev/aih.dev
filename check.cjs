@@ -443,6 +443,9 @@ async function main() {
     await page.locator('.button').click();
     await checkCopy(page.locator('#host-mac button').first(), install + ' &&\naih serve');
     await checkCopy(page.locator('#host-mac button').last(), 'aih login');
+    const brewLogin = page.locator('#host-mac p').filter({hasText:'Homebrew login instructions'});
+    assert.equal(await brewLogin.innerText(), 'Homebrew login instructions');
+    assert((await brewLogin.locator('a').getAttribute('href')).endsWith('#install-the-command-line-only'));
     await page.locator('#host-linux-tab').click();
     assert(await page.locator('#host-linux').isVisible());
     assert(!(await page.locator('#host-mac').isVisible()));

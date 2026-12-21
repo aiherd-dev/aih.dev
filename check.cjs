@@ -66,6 +66,48 @@ async function checkArchitecture(page, widths) {
   await page.locator('#relay .step:visible').first().waitFor();
 }
 
+async function checkRecovery(page, widths) {
+  async function checkVideo() {
+    const video = page.locator('.recovery-video video[controls][playsinline]');
+    await video.evaluate(el => {
+      el.preload = 'auto';
+      el.textTracks[0].mode = 'hidden';
+    });
+    await page.waitForFunction(() => {
+      const el = document.querySelector('video');
+      return el.readyState >= 1 && el.textTracks[0].cues?.length === 7;
+    });
+    assert(await video.evaluate(el => el.videoWidth === 1100 && Math.abs(el.duration - 40) < 1));
+    assert.equal(await video.locator('track[kind=captions]').getAttribute('srclang'), 'en');
+  }
+  await checkVideo();
+  const loaded = page.waitForResponse(base + 'eternal-tcp/');
+  await page.locator('#recovery a[href="/eternal-tcp/"]').click();
+  await page.waitForURL(base + 'eternal-tcp/');
+  const response = await loaded;
+  assert.equal(response.status(), 200);
+  if (new URL(base).hostname === 'aih.dev') {
+    assert.match(response.headers()['cache-control'], /\bno-transform\b/);
+    assert.match(response.headers()['content-security-policy'], /media-src 'self'/);
+  }
+  assert.equal(await page.locator('h1').innerText(), 'Eternal TCP.');
+  assert.match(await page.locator('#forwarding').innerText(), /aih ssh studio -N -L 127.0.0.1:8080:127.0.0.1:3000/);
+  await checkVideo();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of widths) {
+    await page.setViewportSize({width, height:800});
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'TCP page overflows at ' + width);
+  }
+  for (const start of [0, 9.1, 16.38, 32]) {
+    await page.locator('.chapters [data-start="' + start + '"]').click();
+    await page.waitForFunction(time => {
+      const video = document.querySelector('video');
+      return !video.paused && !video.seeking && video.currentTime >= time && video.currentTime < time + 2;
+    }, start);
+    await page.locator('video').evaluate(el => el.pause());
+  }
+}
+
 async function main() {
   const browser = await chromium.launch({channel: process.env.PLAYWRIGHT_CHANNEL || undefined});
   try {
@@ -76,7 +118,8 @@ async function main() {
       if (message.type() === 'error') errors.push(message.text());
     });
     page.setDefaultTimeout(5000);
-    const response = await page.goto(base, {waitUntil:'networkidle'});
+    const response = await page.goto(base);
+    await page.evaluate(() => document.fonts.ready);
     assert.equal(response.status(), 200);
     assert.equal(await page.locator('h1').textContent(), 'Tunnel everything over HTTP.');
     assert(await page.evaluate(() => Array.from(document.images).every(img => img.naturalWidth > 0)));
@@ -433,11 +476,11 @@ async function main() {
     await checkCopy(page.locator('#rdp button'), 'aih rdp');
     for (const id of ['forward', 'share', 'expose', 'docker', 'relay', 'rdp']) {
       await page.goto(base + '#' + id);
-      await page.reload({waitUntil:'networkidle'});
+      await page.reload();
       assert.equal(await page.locator('article:visible').getAttribute('id'), id);
     }
     await page.goto(base + '#powershell');
-    await page.reload({waitUntil:'networkidle'});
+    await page.reload();
     assert(await page.locator('#host-windows').isVisible());
     assert(await page.locator('#windows').isVisible());
     await checkCopy(joinHost, 'aih join' + pipe);
@@ -450,8 +493,9 @@ async function main() {
     assert.equal(await fallback.locator('#powershell code').textContent(), powershell);
     await fallback.close();
     await checkArchitecture(page, widths);
+    await checkRecovery(page, widths);
     assert.deepEqual(errors, []);
-    console.log('All examples, spacing, copy buttons, keyboard navigation, setup, deep links and ' + widths.length + ' viewport sizes passed.');
+    console.log('All examples, relay commands, video playback, captions, spacing, copy buttons, keyboard navigation, setup, deep links and ' + widths.length + ' viewport sizes passed.');
   } finally {
     await browser.close();
   }

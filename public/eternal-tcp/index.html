@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eternal TCP — How aih keeps SSH sessions alive</title>
+  <meta name="description" content="Watch a live SSH shell survive a Wi-Fi outage. Learn how aih keeps forwarded TCP sockets open and resumes SSH traffic over encrypted HTTP.">
+  <link rel="canonical" href="https://aih.dev/eternal-tcp/">
+  <script src="/eternal-tcp/chapters.js" defer></script>
+  <link rel="icon" href="/icon.png" type="image/png">
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap top">
+    <a href="/" class="brand" aria-label="aih.dev home"><img src="/icon.png" width="33" height="33" alt="">aih.dev</a>
+    <nav aria-label="Main">
+      <a href="/#examples">Use cases</a>
+      <a href="/arch/">How it works</a>
+      <a class="github" href="https://github.com/aiherd-dev/aih" aria-label="Source on GitHub (MIT)" title="View source on GitHub"><img src="/github.svg" width="24" height="24" alt=""></a>
+      <a href="/#setup" class="button">Get started</a>
+    </nav>
+  </header>
+  <main id="main" class="arch">
+    <section class="wrap arch-row recovery">
+      <div>
+        <h1>Eternal <span>TCP.</span></h1>
+        <p>Turn off Wi-Fi in the middle of an SSH session. Turn it back on and keep typing in the same shell. With <code>aih ssh</code>, the network connection can break without taking your session down with it.</p>
+        <p>Watch the process ID in the recording. It’s <strong>2358897</strong> before and after the outage. The shell still knows the value we saved in memory.</p>
+        <div class="chapters" role="group" aria-label="Jump to a moment in the demo" hidden>
+          <button type="button" data-start="0"><span>0:00</span> Save a variable</button>
+          <button type="button" data-start="9.1"><span>0:09</span> Turn off Wi-Fi</button>
+          <button type="button" data-start="16.38"><span>0:16</span> Watch aih retry</button>
+          <button type="button" data-start="32"><span>0:32</span> Check the same shell</button>
+        </div>
+      </div>
+      <figure class="recovery-video">
+        <video controls playsinline preload="metadata" width="1100" height="850" poster="/eternal-tcp/ssh-recovery.jpg" aria-label="An aih SSH session recovering after Wi-Fi is switched off and back on">
+          <source src="/eternal-tcp/ssh-recovery.mp4" type="video/mp4">
+          <track kind="captions" src="/eternal-tcp/ssh-recovery.vtt" srclang="en" label="English">
+          <a href="/eternal-tcp/ssh-recovery.mp4">Download the SSH recovery video</a>
+        </video>
+        <figcaption>40 seconds · English captions · The wait for reconnection is shortened.</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap arch-row" id="forwarding">
+      <div>
+        <h2>Which connection stays open?</h2>
+        <p>Say you’re building a web app on <code>studio</code>. You <a href="/#forward">forward port 3000</a> to your laptop and open a live preview. Your browser connects to OpenSSH on your laptop. On <code>studio</code>, <code>aih serve</code> opens a second TCP connection to the app.</p>
+        <p>Both TCP connections are local to their machines. Only the encrypted HTTP traffic between them crosses Wi-Fi. During a brief outage, data stops flowing, but both sockets can stay open.</p>
+      </div>
+      <div>
+        <div class="snippet"><code>aih ssh studio -N -L 127.0.0.1:8080:127.0.0.1:3000</code></div>
+        <dl class="tcp-path">
+          <div><dt>Laptop · TCP</dt><dd>Browser ↔ OpenSSH on port 8080</dd></div>
+          <div><dt>Network · HTTP</dt><dd>aih ↔ aih-relay ↔ aih serve</dd></div>
+          <div><dt>Host · TCP</dt><dd>aih serve ↔ Web app on port 3000</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap arch-row">
+      <div>
+        <h2>How aih picks up where it left off</h2>
+        <p>OpenSSH talks to <code>aih</code> on your laptop. The client and host exchange SSH packets in <a href="/arch/">encrypted HTTP requests and responses</a> through the relay. The host associates the shell or forwarded socket with a session ID that stays the same across HTTP requests.</p>
+        <p>When the network returns, the client reconnects to that same session. Each end counts complete SSH packets so they can agree on where to resume.</p>
+      </div>
+      <div>
+        <h3>Why a retry won’t repeat a keystroke</h3>
+        <p>Suppose you press Enter and the host runs your command, but Wi-Fi cuts out before you get a reply. If the host has confirmed it can detect duplicates, the client retries with the original packet count (<code>seq</code>). The host skips the input it already processed.</p>
+        <h3>Output catches up</h3>
+        <p>If the client received 42 complete packets before the drop, it asks for <code>from=42</code>. The host sends the buffered output starting at packet 43, then streams new output as it arrives.</p>
+      </div>
+    </section>
+
+    <section class="wrap arch-row">
+      <div>
+        <h2>Try it yourself</h2>
+        <p>After <a href="/#setup">pairing two devices</a>, run <code>aih ssh studio</code>. In the remote shell on macOS or Linux, run these two lines.</p>
+        <div class="snippet"><code>marker=still-here
+echo "$$ $marker"</code></div>
+        <p>Briefly turn off Wi-Fi on your laptop. Turn it back on, wait for the shell to respond, then run just the <code>echo</code> line again. Look for the same process ID and <code>still-here</code>.</p>
+      </div>
+      <div>
+        <h2>When does it disconnect?</h2>
+        <p>Recovery needs the client and host to keep running and the host to retain the session and any missing output. If the host restarts, the session expires or the missing packets are gone, you’ll need to reconnect.</p>
+        <p>Apps can also close their own sockets or time out while the network is down. Forwarding a TCP connection through SSH doesn’t change those timeouts.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="/" aria-label="aih.dev home"><img src="/icon.png" width="27" height="27" alt="">aih.dev</a>
+    <div><a href="/arch/">Architecture</a><a href="https://github.com/aiherd-dev/homebrew-aiherd/releases/latest">Downloads</a><a href="https://github.com/aiherd-dev/aih">GitHub</a><a href="https://aiherd.dev/">AIHerd</a></div>
+  </footer>
+</body>
+</html>

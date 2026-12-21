@@ -122,7 +122,7 @@ export PATH="$PATH:<wbr>$HOME/.local/bin"</code></div>
         <div>
           <h2>Check on a build from anywhere.</h2>
           <p>Left a build running on your workstation? Open a shell on <code>studio</code> from your laptop and follow its log.</p>
-          <p class="hint">For a quick check, run <code>aih ssh studio uptime</code> without opening an interactive shell.</p>
+          <p class="hint">For a quick check, run <code>aih ssh studio uptime</code>. <a href="#recovery">Watch the shell survive a Wi-Fi outage</a>.</p>
         </div>
         <figure>
           <figcaption>Example session</figcaption>
@@ -281,7 +281,7 @@ Device paired.</span></pre>
         <div>
           <h2>Preview a site on your workstation.</h2>
           <p>Your dev server listens on port 3000 on <code>studio</code>. Forward it to your laptop, then open <code>http://127.0.0.1:8080</code> in your browser.</p>
-          <p class="hint">Only the laptop’s loopback address listens. Keep the command running and press Ctrl+C to close the tunnel.</p>
+          <p class="hint">Only the laptop’s loopback address listens. Press Ctrl+C to close the tunnel. <a href="/eternal-tcp/#forwarding">How TCP forwarding survives a network drop</a>.</p>
         </div>
         <figure>
           <figcaption>Local port forward</figcaption>
@@ -347,6 +347,23 @@ Device paired.</span></pre>
           <pre><span class="local" data-on="laptop"><b>aih rdp</b></span></pre>
         </figure>
       </article>
+    </section>
+
+    <section class="wrap arch-row recovery" id="recovery">
+      <div>
+        <h2>TCP connections that survive Wi-Fi drops.</h2>
+        <p>Watch us turn off Wi-Fi during an <code>aih ssh</code> session. The terminal pauses. When Wi-Fi comes back, we’re in the same shell with the same process ID and the variable we saved.</p>
+        <p>With <code>aih ssh -L</code>, the TCP sockets at both ends can stay open while <code>aih</code> reconnects the HTTP tunnel between them.</p>
+        <p><a href="/eternal-tcp/">How Eternal TCP works <span aria-hidden="true">→</span></a></p>
+      </div>
+      <figure class="recovery-video">
+        <video controls playsinline preload="none" width="1100" height="850" poster="/eternal-tcp/ssh-recovery.jpg" aria-label="An aih SSH session recovering after Wi-Fi is switched off and back on">
+          <source src="/eternal-tcp/ssh-recovery.mp4" type="video/mp4">
+          <track kind="captions" src="/eternal-tcp/ssh-recovery.vtt" srclang="en" label="English">
+          <a href="/eternal-tcp/ssh-recovery.mp4">Download the SSH recovery video</a>
+        </video>
+        <figcaption>40 seconds · English captions · The wait for reconnection is shortened.</figcaption>
+      </figure>
     </section>
 
     <section class="band" id="how">

@@ -125,10 +125,12 @@ async function main() {
     await checkCopy(page.locator('#expose button').last(), "aih expose connect (Read-Host 'Private link')");
     await page.locator('#docker-tab').click();
     await checkCopy(page.locator('#docker .step:visible .copy'), 'aih invite' + pipe + ' --name devbox');
+    const setupExample = ' --swarm https://relay.example.ts.net/v1/swarm/92b8…e314';
     const windowsRelay = await page.locator('#relay .local').allTextContents();
-    assert.equal(windowsRelay[2], 'aih serve' + pipe + ' --swarm ./genesis.json');
-    assert.equal(windowsRelay[3], 'aih join' + pipe + ' --swarm ./genesis.json');
-    assert.equal(windowsRelay[4], winPair + ' --swarm ./genesis.json');
+    assert.equal(await page.locator('#relay .step').nth(1).locator('.output').first().textContent(), 'aih serve' + pipe + setupExample);
+    assert.equal(windowsRelay[1], 'aih join' + pipe);
+    assert.equal(windowsRelay[2], winPair);
+    assert.equal(windowsRelay[3], 'aih ssh studio');
     for (const width of [1440, 960, 901, 720, 430, 390, 320]) {
       await page.setViewportSize({width, height:820});
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Windows overflows at ' + width);
@@ -195,11 +197,10 @@ async function main() {
     assert.equal(await page.locator('footer a:text("GitHub")').getAttribute('href'), source);
     const relayCommands = [
       'curl -fsSLo install-relay.sh https://aiherd.dev/install-relay.sh &&\nbash install-relay.sh',
-      'aih org-relay show --swarm ./genesis.json',
-      'aih serve --swarm ./genesis.json',
-      'aih join --swarm ./genesis.json',
-      'aih conn add - --name studio --swarm ./genesis.json',
-      'aih ssh --swarm ./genesis.json studio'
+      null, // An abbreviated installer example must never have a copy button.
+      'aih join',
+      'aih conn add - --name studio',
+      'aih ssh studio'
     ];
     const relayStep = page.locator('#relay .step:visible');
     const relayNext = page.locator('#relay .step-next');
@@ -209,16 +210,19 @@ async function main() {
       let link, pin;
       for (const [i, command] of relayCommands.entries()) {
         assert.equal(await relayStep.count(), 1);
-        assert.equal(await page.locator('#relay .step-count span').first().innerText(), 'Step ' + (i + 1) + ' of 6');
+        assert.equal(await page.locator('#relay .step-count span').first().innerText(), 'Step ' + (i + 1) + ' of 5');
         assert.equal(await page.locator('#relay .step-back').isDisabled(), i === 0);
-        assert.equal(await relayNext.innerText(), i === 5 ? 'Replay' : 'Next');
+        assert.equal(await relayNext.innerText(), i === 4 ? 'Replay' : 'Next');
         assert.equal(new URL(page.url()).hash, '#relay');
         assert(await relayStep.evaluate(el => el.scrollWidth <= el.clientWidth && [...el.querySelectorAll('pre')].every(pre => pre.scrollWidth <= el.clientWidth)));
-        assert.equal(await relayStep.locator('.copy').count(), 1);
-        await checkCopy(relayStep.locator('.copy'), command);
-        if (i === 0) assert.match(await relayStep.innerText(), /Public profile: .*genesis\.json/);
-        if (i === 1) assert.match(await relayStep.innerText(), /Keep relay\.key on the relay/);
-        if (i === 3) {
+        assert.equal(await relayStep.locator('.copy').count(), command ? 1 : 0);
+        if (command) await checkCopy(relayStep.locator('.copy'), command);
+        if (i === 0) {
+          assert.equal(await relayStep.locator('mark').textContent(), 'aih serve' + setupExample);
+          assert.match(await relayStep.innerText(), /Keep relay\.key on the relay/);
+        }
+        if (i === 1) assert.equal(await relayStep.locator('.output').first().textContent(), 'aih serve' + setupExample);
+        if (i === 2) {
           link = await relayStep.locator('mark').innerText();
           assert.equal(link, 'aih+relay://relay.example.ts.net?s=…&g=…');
           await page.locator('#docker-tab').click();
@@ -226,12 +230,12 @@ async function main() {
           await page.locator('#relay-tab').click();
           assert.equal(await relayStep.locator('mark').innerText(), link);
         }
-        if (i === 4) {
+        if (i === 3) {
           assert.equal(await relayStep.locator('mark').first().innerText(), link);
           pin = await relayStep.locator('.pin').innerText();
           assert.match(pin, /^\d{3}$/);
         }
-        if (i === 5) {
+        if (i === 4) {
           assert.equal(await relayStep.locator('.pin').innerText(), pin);
           assert.match(await relayStep.innerText(), /Device paired\.[\s\S]+Saved studio/);
         }
@@ -403,7 +407,7 @@ async function main() {
     const fallback = await browser.newPage({javaScriptEnabled:false});
     await fallback.goto(base + '#docker');
     assert.equal(await fallback.locator('#docker .step:visible').count(), 5);
-    assert.equal(await fallback.locator('#relay .step:visible').count(), 6);
+    assert.equal(await fallback.locator('#relay .step:visible').count(), 5);
     assert.equal(await fallback.locator('.step-controls').count(), 0);
     assert(await fallback.locator('header a[href="' + source + '"]').isVisible());
     assert.equal(await fallback.locator('#powershell code').textContent(), powershell);

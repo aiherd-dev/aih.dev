@@ -210,38 +210,30 @@ root@a1b2c3d4e5f6:/# </span><span class="cursor"></span></pre>
             <pre><span class="local">curl -fsSLo install-relay.sh https://aiherd.dev/install-relay.sh &amp;&amp;
 bash install-relay.sh</span>
 <span class="output">Relay: https://relay.example.ts.net
-Public profile: <mark>/home/ada/.local/share/aih-relay/identity/genesis.json</mark>
-Genesis SHA-256: 92b8…e314
-Service: systemctl --user status aih-relay.service</span></pre>
+Service: systemctl --user status aih-relay.service
+Use a host CLI with HTTPS support in aih serve --help (newer than 6.0.14).
+Run this command on the host.
+  <mark>aih serve --swarm https://relay.example.ts.net/v1/swarm/92b8…e314</mark>
+In another terminal on the host, run aih join. Keep the pairing link private.</span></pre>
           </figure>
-          <p class="hint">The installer starts <a href="https://github.com/aiherd-dev/aih-relay">aih-relay</a> as a systemd user service. If Tailscale Serve needs extra permissions, follow the installer’s prompt. To keep the relay running after logout, run <code>loginctl enable-linger "$USER"</code>.</p>
-        </section>
-        <section class="step">
-          <h3>Copy the public profile to both devices</h3>
-          <p>Transfer <code>genesis.json</code> unchanged from the relay to the host and laptop over a trusted channel. On each device, open a terminal in the folder with that file and check the relay address.</p>
-          <figure>
-            <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Host and laptop</figcaption>
-            <pre><span class="local"><b>aih org-relay show</b> --swarm ./genesis.json</span>
-<span class="output">https://relay.example.ts.net</span></pre>
-          </figure>
-          <p class="hint"><code>--swarm</code> selects the relay profile for this command. The profile contains the relay’s public key. Keep <code>relay.key</code> on the relay.</p>
+          <p class="hint">Copy the highlighted command from your installer over a trusted channel. The example shortens the hash. Keep <code>relay.key</code> on the relay. See the <a href="https://aiherd.dev/private-relay/">relay guide</a> for permissions, service startup and older CLIs.</p>
         </section>
         <section class="step">
           <h3>Start the host on your relay</h3>
-          <p>On the computer you want to SSH into, start the gateway with the profile. Use a host with no other <code>aih</code> server running. Leave this terminal open.</p>
+          <p>On the computer you want to SSH into, paste the full command from the installer. <span class="windows-host" hidden>Add the <code>--socket</code> option shown below to use a separate Windows pipe. </span>Leave this terminal open.</p>
           <figure>
             <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Host · Terminal 1</figcaption>
-            <pre><span class="local"><b>aih serve</b><span class="host-pipe"></span> --swarm ./genesis.json</span>
+            <pre><span class="output"><b>aih serve</b><span class="host-pipe"></span> --swarm https://relay.example.ts.net/v1/swarm/92b8…e314</span>
 <span class="output">proxy:  aih+relay://relay.example.ts.net?s=…&amp;g=…</span></pre>
           </figure>
-          <p class="hint">Keep the printed link private. Your tailnet controls relay access, so you can skip <code>aih login</code>.</p>
+          <p class="hint">The host downloads the public profile and checks its hash against the URL. Use the same command after a restart. Your tailnet controls relay access, so you can skip <code>aih login</code>.</p>
         </section>
         <section class="step">
           <h3>Get a private pairing link</h3>
-          <p>Open a second terminal on the host in the same folder. Run <code>aih join</code> and leave it waiting. You’ll paste the full highlighted line into the laptop terminal in the next step.</p>
+          <p>Open a second terminal on the host. Run <code>aih join</code> and leave it waiting. You’ll paste the full highlighted line into the laptop terminal in the next step.</p>
           <figure>
             <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Host · Terminal 2</figcaption>
-            <pre><span class="local"><b>aih join</b><span class="host-pipe"></span> --swarm ./genesis.json</span>
+            <pre><span class="local"><b>aih join</b><span class="host-pipe"></span></span>
 <span class="output"><mark>aih+relay://relay.example.ts.net?s=…&amp;g=…</mark>
 This pairing code is valid for up to 5 minutes.
 Waiting for a device to scan this code…</span></pre>
@@ -253,11 +245,11 @@ Waiting for a device to scan this code…</span></pre>
           <p>Run the command on your laptop <strong>first</strong>. Then copy the full link from <strong>Host · Terminal 2</strong>, <span data-powershell="paste it at the PowerShell prompt and press Enter.">paste it here, press Enter and then Ctrl+D.</span></p>
           <figure>
             <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Laptop</figcaption>
-            <pre><span class="local"><span data-powershell="Read-Host 'Pairing link' | "></span><b>aih conn add</b> - --name studio --swarm ./genesis.json</span>
+            <pre><span class="local"><span data-powershell="Read-Host 'Pairing link' | "></span><b>aih conn add</b> - --name studio</span>
 <span class="output"><mark>aih+relay://relay.example.ts.net?s=…&amp;g=…</mark>
 Pairing code <mark class="pin">731</mark> — approve it on relay.example.ts.net to let this machine in.</span></pre>
           </figure>
-          <p class="hint">The message names the relay. Enter the code on the host in <strong>Terminal 2</strong>.</p>
+          <p class="hint">The link tells the laptop where to fetch the profile and which hash to verify. Enter the code on the host in <strong>Terminal 2</strong>.</p>
         </section>
         <section class="step">
           <h3>Approve the laptop and connect</h3>
@@ -270,9 +262,9 @@ Device paired.</span></pre>
           <figure>
             <figcaption><svg aria-hidden="true"><use href="#terminal"/></svg>Laptop</figcaption>
             <pre><span class="output">Saved studio (relay.example.ts.net) — `aih ssh studio` works now. AIHerd lists it on its next launch.</span>
-<span class="local"><b>aih ssh</b> --swarm ./genesis.json studio</span></pre>
+<span class="local"><b>aih ssh</b> studio</span></pre>
           </figure>
-          <p class="hint">The saved connection remembers the relay, so <code>aih ssh studio</code> also works. Your SSH session travels through the private relay over encrypted HTTP.</p>
+          <p class="hint">The saved connection remembers the verified relay profile. Your SSH session travels through the private relay over encrypted HTTP.</p>
         </section>
       </article>
       <article id="forward">

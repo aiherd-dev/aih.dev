@@ -2,7 +2,7 @@
 
 Source for [aih.dev](https://aih.dev/), the installation guide and interactive
 examples for the [aih CLI and gateway](https://github.com/aiherd-dev/aih).
-The browser viewer itself lives at [web.aiherd.dev/expose/](https://web.aiherd.dev/expose/).
+The browser viewer itself lives at [expose.aiherd.dev/](https://expose.aiherd.dev/).
 
 The files in `public/` are served as written. There is no build step. Keep
 pairing links and codes fictional. Only runnable commands get a copy button.

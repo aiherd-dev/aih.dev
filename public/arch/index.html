@@ -150,7 +150,7 @@
       <div>
         <h2>Links that open in a browser</h2>
         <p><code>aih share</code> creates a read-only link to a file or folder. <code>aih expose create</code> gives access to a local app. An exposed app can receive write requests, so share its link only with people you trust.</p>
-        <p>The browser loads the viewer from <code>share.aiherd.dev</code> or <code>web.aiherd.dev/expose/</code>. The key follows the <code>#</code> in the link. The browser leaves that part out of HTTP requests. You trust the site to serve the viewer code, which uses the CLI's Rust encryption code compiled to WebAssembly.</p>
+        <p>The browser loads the viewer from <code>share.aiherd.dev</code> or <code>expose.aiherd.dev/</code>. The key follows the <code>#</code> in the link. The browser leaves that part out of HTTP requests. You trust the site to serve the viewer code, which uses the CLI's Rust encryption code compiled to WebAssembly.</p>
         <p>The viewer runs an exposed app on a separate, single-use origin and keeps the key out of that origin. The app's scripts can still act on your behalf, so only open apps you trust.</p>
         <p>Treat the full link like a password. It stops working when it expires, you revoke it or the host process restarts. A temporary disconnection interrupts access until the host reconnects.</p>
       </div>

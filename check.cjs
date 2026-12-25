@@ -191,7 +191,7 @@ async function main() {
     await checkCopy(page.locator('#mac button').last(), 'aih conn add - --name studio');
     await page.locator('#powershell-tab').click();
     await page.locator('#expose-tab').click();
-    assert.equal(await page.locator('#expose a').first().getAttribute('href'), 'https://web.aiherd.dev/expose/');
+    assert.equal(await page.locator('#expose a').first().getAttribute('href'), 'https://expose.aiherd.dev/');
     await checkCopy(page.locator('#expose button').first(), 'aih expose' + pipe + ' create http://localhost:3000 --expires 30m');
     await checkCopy(page.locator('#expose button').last(), "aih expose connect (Read-Host 'Private link')");
     await page.locator('#docker-tab').click();
